@@ -203,24 +203,24 @@
     <!-- 1. AI Image Renamer -->
     <div class="card" id="panel-renamer">
       <h2>AI Image Renamer</h2>
-      <p class="sub">Selecione imagens do dispositivo ou PC, gere nomes descritivos em palavras e baixe na pasta de Downloads.</p>
+      <p class="sub">Gera nomes conforme o conteúdo da imagem ou contexto informado, variando a cada clique.</p>
 
       <label for="renamerFiles">Selecionar Imagens (Celular / PC)</label>
       <input type="file" id="renamerFiles" accept="image/*" multiple onchange="onImagesSelected(event)" />
       <div class="file-list" id="renamerFileList">Nenhuma imagem selecionada.</div>
 
-      <label for="renamerContext">Descrição / Contexto (recomendado para nomes precisos)</label>
-      <input type="text" id="renamerContext" placeholder="Ex: gato laranja no sofá" />
+      <label for="renamerContext">Conteúdo / Contexto da imagem</label>
+      <input type="text" id="renamerContext" placeholder="Ex: cachorro correndo na praia ao entardecer" />
 
       <label for="renamerWords">Máximo de palavras</label>
       <input type="number" id="renamerWords" value="3" min="1" max="8" />
 
       <div class="row-actions">
-        <button class="btn-primary" onclick="runRenamer()">✨ Gerar Nome Curto</button>
+        <button class="btn-primary" id="renameBtn" onclick="runRenamer()">✨ Gerar Nome Curto</button>
       </div>
 
-      <label for="renamerNameResult">Nome sugerido em palavras (editável)</label>
-      <input type="text" id="renamerNameResult" placeholder="Ex: gato-laranja-sofa" />
+      <label for="renamerNameResult">Nome sugerido (editável)</label>
+      <input type="text" id="renamerNameResult" placeholder="Ex: cachorro-praia-entardecer" />
 
       <button class="btn-secondary" onclick="downloadRenamedImages()">💾 Baixar Tudo (Downloads)</button>
     </div>
@@ -275,7 +275,7 @@
     <!-- 4. AI Art Studio -->
     <div class="card hidden" id="panel-art">
       <h2>AI Art Studio</h2>
-      <p class="sub">Geração de imagens em formato quadrado com mais de 30 estilos via Puter.js.</p>
+      <p class="sub">Geração de imagens em formato quadrado com 32 estilos via Puter.js.</p>
 
       <label for="artStyle">Estilo de Arte / Imagem (32 estilos)</label>
       <select id="artStyle">
@@ -337,6 +337,12 @@
 
   <script>
     let pickedImages = [];
+    let recentNames = [];
+    let clickCounter = 0;
+
+    const BANNED_GENERIC_WORDS = new Set([
+      'arte', 'criativa', 'original', 'imagem', 'arquivo', 'foto', 'fotografia', 'design', 'estilo'
+    ]);
 
     function setStatus(msg) {
       document.getElementById('globalStatus').innerText = msg;
@@ -374,8 +380,17 @@
       return JSON.stringify(resp);
     }
 
-    function sanitizeWordSlug(raw, maxWords, allowNumericOnly) {
-      const words = (raw || '')
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function sanitizeDescriptiveSlug(raw, maxWords, avoidBanned) {
+      let words = (raw || '')
         .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
@@ -383,21 +398,55 @@
         .replace(/[^a-z\s-]/g, ' ')
         .trim()
         .split(/\s+/)
-        .filter((w) => w.length >= 2)
-        .slice(0, maxWords || 3);
+        .filter((w) => w.length >= 2);
 
-      if (words.length) {
-        return words.join('-');
+      if (avoidBanned) {
+        const filtered = words.filter((w) => !BANNED_GENERIC_WORDS.has(w));
+        if (filtered.length > 0) {
+          words = filtered;
+        }
       }
-      if (allowNumericOnly) {
-        const digits = (raw || '').replace(/\D+/g, '').slice(0, 12);
-        if (digits) return `arquivo-${digits}`;
+
+      words = words.slice(0, maxWords || 3);
+      return words.length ? words.join('-') : '';
+    }
+
+    function buildVariedFallback(contextText, fileName, maxWords, seedIndex) {
+      const baseWords = sanitizeDescriptiveSlug(contextText, maxWords, true)
+        .split('-')
+        .filter(Boolean);
+
+      const dynamicTags = [
+        'cena', 'detalhe', 'luz', 'foco', 'momento', 'visao', 'composicao', 'tons',
+        'atmosfera', 'plano', 'moldura', 'perfil', 'captura', 'quadro', 'perspectiva', 'cenario'
+      ];
+
+      if (baseWords.length > 0) {
+        const primary = baseWords[seedIndex % baseWords.length] || baseWords[0];
+        if (maxWords === 1) return primary;
+        const tag = dynamicTags[(seedIndex + baseWords.length) % dynamicTags.length];
+        const pair = [primary, tag].slice(0, maxWords);
+        return pair.join('-');
       }
-      return 'imagem-criativa';
+
+      const cleanFileWords = sanitizeDescriptiveSlug(fileName, maxWords, true)
+        .split('-')
+        .filter(Boolean);
+
+      if (cleanFileWords.length > 0) {
+        const w = cleanFileWords[seedIndex % cleanFileWords.length];
+        const tag = dynamicTags[seedIndex % dynamicTags.length];
+        return maxWords === 1 ? w : [w, tag].slice(0, maxWords).join('-');
+      }
+
+      const a = dynamicTags[seedIndex % dynamicTags.length];
+      const b = dynamicTags[(seedIndex + 5) % dynamicTags.length];
+      return maxWords === 1 ? a : [a, b].slice(0, maxWords).join('-');
     }
 
     function onImagesSelected(event) {
       pickedImages = Array.from(event.target.files || []);
+      recentNames = [];
       if (!pickedImages.length) {
         document.getElementById('renamerFileList').innerText = 'Nenhuma imagem selecionada.';
         return;
@@ -407,32 +456,66 @@
     }
 
     async function runRenamer() {
+      clickCounter += 1;
       const ctx = document.getElementById('renamerContext').value.trim();
-      const maxWords = parseInt(document.getElementById('renamerWords').value, 10) || 3;
-      const firstName = pickedImages[0]?.name || '';
-      const hasLettersInContext = /[a-zà-ú]/i.test(ctx);
-      const fallback = hasLettersInContext
-        ? sanitizeWordSlug(ctx, maxWords, false)
-        : 'imagem-criativa';
+      const maxWords = Math.min(8, Math.max(1, parseInt(document.getElementById('renamerWords').value, 10) || 3));
+      const firstFile = pickedImages[0] || null;
 
-      document.getElementById('renamerNameResult').value = fallback;
+      const angles = [
+        'foco no assunto principal',
+        'foco no ambiente e fundo',
+        'foco na cor e iluminacao',
+        'foco na acao ou movimento',
+        'foco nos detalhes visuais',
+        'variacao criativa diferente'
+      ];
+      const angle = angles[(clickCounter - 1) % angles.length];
+      const avoidList = recentNames.slice(-5).join(', ') || 'nenhum';
 
-      const subjectPrompt = hasLettersInContext
-        ? ctx
-        : `imagem criativa (arquivo original ${firstName || 'sem-nome'})`;
+      let chosenName = '';
 
       try {
-        setStatus('Gerando nome descritivo em palavras...');
-        const prompt = `Crie um nome curto de arquivo usando APENAS palavras em português sem acentos separadas por hífen, com no máximo ${maxWords} palavras, sem números sozinhos e sem extensão de arquivo, para: ${subjectPrompt}`;
-        const resp = await puter.ai.chat(prompt);
-        const text = extractText(resp);
-        const cleaned = sanitizeWordSlug(text, maxWords, false);
-        document.getElementById('renamerNameResult').value = cleaned;
-        setStatus('Nome gerado: ' + cleaned);
+        setStatus('Analisando conteúdo/contexto e gerando nome diferente...');
+
+        const instruction =
+          `Crie um slug de nome de arquivo em português sem acentos, separado por hífen, com NO MÁXIMO ${maxWords} palavras. ` +
+          `Regras obrigatórias: descreva o conteúdo real da imagem ou contexto informado (${angle}); ` +
+          `NÃO use palavras genéricas como "arte", "criativa", "original", "imagem" ou "arquivo"; ` +
+          `NÃO repita nenhum destes nomes recentes: [${avoidList}]. ` +
+          `Responda APENAS o slug final, sem pontuação e sem extensão.`;
+
+        let resp;
+        if (firstFile && !ctx && window.puter?.ai?.chat) {
+          const dataUrl = await fileToDataUrl(firstFile);
+          try {
+            resp = await puter.ai.chat(`${instruction}\nContexto extra: sem descrição manual, observe a imagem.`, dataUrl);
+          } catch (_) {
+            resp = await puter.ai.chat(`${instruction}\nArquivo: ${firstFile.name}`);
+          }
+        } else {
+          const subject = ctx || (firstFile ? `imagem do arquivo ${firstFile.name}` : 'cena visual');
+          resp = await puter.ai.chat(`${instruction}\nConteúdo/Contexto: ${subject}`);
+        }
+
+        const aiText = extractText(resp);
+        chosenName = sanitizeDescriptiveSlug(aiText, maxWords, true);
       } catch (e) {
-        document.getElementById('renamerNameResult').value = fallback;
-        setStatus('Aviso ao chamar Puter (' + (e?.message || e) + '). Nome em palavras preenchido: ' + fallback);
+        setStatus('Aviso Puter (' + (e?.message || e) + '). Gerando nome variado conforme o contexto...');
       }
+
+      if (!chosenName || recentNames.includes(chosenName)) {
+        let offset = 0;
+        let candidate = '';
+        do {
+          candidate = buildVariedFallback(ctx, firstFile?.name || '', maxWords, clickCounter + offset);
+          offset += 1;
+        } while (recentNames.includes(candidate) && offset < 25);
+        chosenName = candidate;
+      }
+
+      recentNames.push(chosenName);
+      document.getElementById('renamerNameResult').value = chosenName;
+      setStatus('Novo nome gerado: ' + chosenName);
     }
 
     function downloadRenamedImages() {
@@ -440,12 +523,11 @@
         setStatus('Selecione ao menos uma imagem antes de baixar.');
         return;
       }
-      const maxWords = parseInt(document.getElementById('renamerWords').value, 10) || 3;
-      const base = sanitizeWordSlug(
-        document.getElementById('renamerNameResult').value || document.getElementById('renamerContext').value,
-        maxWords,
-        true
-      );
+      const maxWords = Math.min(8, Math.max(1, parseInt(document.getElementById('renamerWords').value, 10) || 3));
+      const base =
+        sanitizeDescriptiveSlug(document.getElementById('renamerNameResult').value, maxWords, false) ||
+        buildVariedFallback(document.getElementById('renamerContext').value, pickedImages[0].name, maxWords, clickCounter + 1);
+
       pickedImages.forEach((file, idx) => {
         const dot = file.name.lastIndexOf('.');
         const ext = dot !== -1 ? file.name.slice(dot).toLowerCase() : '.jpg';
