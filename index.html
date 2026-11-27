@@ -312,6 +312,8 @@
 
       <label for="artModel">Modelo</label>
       <select id="artModel">
+        <option value="cheapest-auto" selected>💚 Mais Econômico (Padrão automático leve)</option>
+        <option value="gpt-image-1-mini">⚡ GPT Image 1 Mini (Econômico)</option>
         <option value="default">Padrão Puter (Automático)</option>
         <option value="gpt-image-1">GPT Image 1</option>
         <option value="dall-e-3">DALL-E 3</option>
@@ -850,10 +852,29 @@
     }
 
     async function callTxt2Img(finalPrompt, model) {
-      if (model && model !== 'default') {
-        return await puter.ai.txt2img(finalPrompt, { model });
+      if (!model || model === "cheapest-auto") {
+        const cheapCandidates = ["gpt-image-1-mini", undefined];
+        let lastErr = null;
+        for (const cand of cheapCandidates) {
+          try {
+            if (cand) {
+              return await puter.ai.txt2img(finalPrompt, { model: cand, quality: "low" });
+            }
+            return await puter.ai.txt2img(finalPrompt);
+          } catch (err) {
+            lastErr = err;
+            const m = String(err?.message || err || "");
+            if (/credit|balance|funding|quota|billing/i.test(m)) {
+              throw err;
+            }
+          }
+        }
+        throw lastErr || new Error("Nenhum modelo econômico disponível");
       }
-      return await puter.ai.txt2img(finalPrompt);
+      if (model === "default") {
+        return await puter.ai.txt2img(finalPrompt);
+      }
+      return await puter.ai.txt2img(finalPrompt, { model });
     }
 
     async function runArtGenerator() {
