@@ -198,12 +198,12 @@
       <button class="tab-btn" id="tab-art" onclick="switchTab('art')">🎨 Art Studio</button>
     </div>
 
-    <div class="status-box" id="globalStatus">Pronto para usar. Gere direto sem precisar repetir login se já estiver conectado.</div>
+    <div class="status-box" id="globalStatus">Pronto para usar. Todos os downloads já saem com nome baseado no conteúdo/contexto.</div>
 
     <!-- 1. AI Image Renamer -->
     <div class="card" id="panel-renamer">
       <h2>AI Image Renamer</h2>
-      <p class="sub">Gera nomes conforme o conteúdo da imagem ou contexto informado, variando a cada clique.</p>
+      <p class="sub">Gera nomes conforme o conteúdo da imagem ou contexto informado e já baixa com o título renomeado.</p>
 
       <label for="renamerFiles">Selecionar Imagens (Celular / PC)</label>
       <input type="file" id="renamerFiles" accept="image/*" multiple onchange="onImagesSelected(event)" />
@@ -219,24 +219,27 @@
         <button class="btn-primary" id="renameBtn" onclick="runRenamer()">✨ Gerar Nome Curto</button>
       </div>
 
-      <label for="renamerNameResult">Nome sugerido (editável)</label>
+      <label for="renamerNameResult">Título renomeado (editável antes de baixar)</label>
       <input type="text" id="renamerNameResult" placeholder="Ex: cachorro-praia-entardecer" />
 
-      <button class="btn-secondary" onclick="downloadRenamedImages()">💾 Baixar Tudo (Downloads)</button>
+      <button class="btn-secondary" onclick="downloadRenamedImages()">💾 Baixar Renomeadas (Downloads)</button>
     </div>
 
     <!-- 2. AI Text Studio -->
     <div class="card hidden" id="panel-text">
       <h2>AI Text Studio</h2>
-      <p class="sub">Escrita, revisão e download de arquivo .TXT via Puter.</p>
+      <p class="sub">Escrita, revisão e download de .TXT já nomeado conforme o tema do texto.</p>
 
       <div class="row-actions">
         <label class="btn-secondary" style="margin:0;">
           📂 Abrir .TXT
-          <input type="file" accept=".txt,text/plain" style="display:none;" onchange="loadTxtInto(event, 'textInput')" />
+          <input type="file" accept=".txt,text/plain" style="display:none;" onchange="loadTxtInto(event, 'textInput', 'textFileName')" />
         </label>
-        <button class="btn-secondary" onclick="downloadTextFile('textOutput', 'texto_ai_master_hub.txt')">💾 Baixar .TXT</button>
+        <button class="btn-secondary" onclick="downloadNamedText('textOutput', 'textInput', 'textFileName', 'texto')">💾 Baixar .TXT Renomeado</button>
       </div>
+
+      <label for="textFileName">Nome do arquivo .TXT (gerado automaticamente ou editável)</label>
+      <input type="text" id="textFileName" placeholder="Ex: artigo-rotina-matinal" />
 
       <label for="textInput">Texto de entrada</label>
       <textarea id="textInput" placeholder="Digite ou cole seu rascunho para escrever ou corrigir..."></textarea>
@@ -250,18 +253,21 @@
     <!-- 3. AI File Translator -->
     <div class="card hidden" id="panel-translator">
       <h2>AI File Translator</h2>
-      <p class="sub">Traduza textos e arquivos .TXT para qualquer idioma via Puter.</p>
+      <p class="sub">Traduza textos e .TXT para qualquer idioma e já baixe com nome descritivo.</p>
 
       <div class="row-actions">
         <label class="btn-secondary" style="margin:0;">
           📂 Abrir .TXT
-          <input type="file" accept=".txt,text/plain" style="display:none;" onchange="loadTxtInto(event, 'translateInput')" />
+          <input type="file" accept=".txt,text/plain" style="display:none;" onchange="loadTxtInto(event, 'translateInput', 'translateFileName')" />
         </label>
-        <button class="btn-secondary" onclick="downloadTextFile('translateOutput', 'traducao_ai_master_hub.txt')">💾 Baixar .TXT</button>
+        <button class="btn-secondary" onclick="downloadNamedText('translateOutput', 'translateInput', 'translateFileName', 'traducao')">💾 Baixar .TXT Renomeado</button>
       </div>
 
       <label for="translateLang">Idioma de destino</label>
       <input type="text" id="translateLang" value="Inglês" />
+
+      <label for="translateFileName">Nome do arquivo traduzido (gerado automaticamente ou editável)</label>
+      <input type="text" id="translateFileName" placeholder="Ex: traducao-ingles-capitulo-um" />
 
       <label for="translateInput">Texto para traduzir</label>
       <textarea id="translateInput" placeholder="Cole ou carregue um arquivo .TXT para traduzir..."></textarea>
@@ -275,10 +281,10 @@
     <!-- 4. AI Art Studio -->
     <div class="card hidden" id="panel-art">
       <h2>AI Art Studio</h2>
-      <p class="sub">Geração de imagens em formato quadrado com 32 estilos via Puter.js.</p>
+      <p class="sub">Geração de imagens em formato quadrado com 32 estilos; ao baixar, já renomeia pelo contexto/prompt.</p>
 
       <label for="artStyle">Estilo de Arte / Imagem (32 estilos)</label>
-      <select id="artStyle">
+      <select id="artStyle" onchange="syncArtFileNamePreview()">
         <option value="">Sem estilo extra (Prompt direto)</option>
         <option value="photorealistic DSLR photography, natural lighting, sharp focus">1. Fotografia Realista</option>
         <option value="3D render, stylized clay and smooth shading, soft studio lighting">2. 3D Render Estilizado</option>
@@ -322,11 +328,14 @@
       </select>
 
       <label for="artPrompt">Descrição da imagem (prompt)</label>
-      <textarea id="artPrompt" placeholder="Descreva a imagem que deseja criar..."></textarea>
+      <textarea id="artPrompt" placeholder="Descreva a imagem que deseja criar..." oninput="syncArtFileNamePreview()"></textarea>
+
+      <label for="artFileName">Nome do arquivo de imagem ao baixar (editável)</label>
+      <input type="text" id="artFileName" placeholder="Gerado automaticamente pelo prompt e estilo" />
 
       <div class="row-actions">
         <button class="btn-primary" id="generateArtBtn" onclick="runArtGenerator()">🎨 Gerar Arte</button>
-        <button class="btn-secondary" onclick="downloadGeneratedArt()">💾 Baixar Imagem</button>
+        <button class="btn-secondary" onclick="downloadGeneratedArt()">💾 Baixar Imagem Renomeada</button>
       </div>
 
       <div class="art-frame" id="artOutput">
@@ -341,7 +350,7 @@
     let clickCounter = 0;
 
     const BANNED_GENERIC_WORDS = new Set([
-      'arte', 'criativa', 'original', 'imagem', 'arquivo', 'foto', 'fotografia', 'design', 'estilo'
+      'arte', 'criativa', 'original', 'imagem', 'arquivo', 'foto', 'fotografia', 'design', 'estilo', 'texto', 'traducao'
     ]);
 
     function setStatus(msg) {
@@ -407,7 +416,7 @@
         }
       }
 
-      words = words.slice(0, maxWords || 3);
+      words = words.slice(0, maxWords || 4);
       return words.length ? words.join('-') : '';
     }
 
@@ -425,8 +434,7 @@
         const primary = baseWords[seedIndex % baseWords.length] || baseWords[0];
         if (maxWords === 1) return primary;
         const tag = dynamicTags[(seedIndex + baseWords.length) % dynamicTags.length];
-        const pair = [primary, tag].slice(0, maxWords);
-        return pair.join('-');
+        return [primary, tag].slice(0, maxWords).join('-');
       }
 
       const cleanFileWords = sanitizeDescriptiveSlug(fileName, maxWords, true)
@@ -442,6 +450,48 @@
       const a = dynamicTags[seedIndex % dynamicTags.length];
       const b = dynamicTags[(seedIndex + 5) % dynamicTags.length];
       return maxWords === 1 ? a : [a, b].slice(0, maxWords).join('-');
+    }
+
+    async function generateSmartSlug(subjectText, maxWords, prefixWord, seedOffset, dataUrl) {
+      const angles = [
+        'foco no assunto principal',
+        'foco no ambiente e contexto',
+        'foco no detalhe relevante',
+        'variacao descritiva clara'
+      ];
+      const angle = angles[(seedOffset - 1) % angles.length];
+      const avoidList = recentNames.slice(-5).join(', ') || 'nenhum';
+
+      let slug = '';
+      try {
+        const instruction =
+          `Crie um slug de nome de arquivo em português sem acentos, separado por hífen, com NO MÁXIMO ${maxWords} palavras. ` +
+          `Descreva o conteúdo/contexto (${angle}); NÃO use palavras genéricas como "arte", "criativa", "original", "imagem" ou "arquivo"; ` +
+          `NÃO repita: [${avoidList}]. Responda APENAS o slug final, sem extensão e sem pontuação.`;
+
+        let resp;
+        if (dataUrl && window.puter?.ai?.chat) {
+          try {
+            resp = await puter.ai.chat(`${instruction}\nContexto: ${subjectText || 'observar imagem'}`, dataUrl);
+          } catch (_) {
+            resp = await puter.ai.chat(`${instruction}\nContexto: ${subjectText || 'imagem'}`);
+          }
+        } else {
+          resp = await puter.ai.chat(`${instruction}\nContexto: ${subjectText || 'conteudo'}`);
+        }
+        slug = sanitizeDescriptiveSlug(extractText(resp), maxWords, true);
+      } catch (_) {}
+
+      if (!slug) {
+        slug = buildVariedFallback(subjectText, '', maxWords, seedOffset);
+      }
+
+      if (prefixWord && !slug.startsWith(prefixWord + '-')) {
+        const combined = sanitizeDescriptiveSlug(`${prefixWord} ${slug}`, maxWords + 1, false);
+        if (combined) slug = combined;
+      }
+
+      return slug;
     }
 
     function onImagesSelected(event) {
@@ -460,62 +510,33 @@
       const ctx = document.getElementById('renamerContext').value.trim();
       const maxWords = Math.min(8, Math.max(1, parseInt(document.getElementById('renamerWords').value, 10) || 3));
       const firstFile = pickedImages[0] || null;
+      const hasLettersInContext = /[a-zà-ú]/i.test(ctx);
 
-      const angles = [
-        'foco no assunto principal',
-        'foco no ambiente e fundo',
-        'foco na cor e iluminacao',
-        'foco na acao ou movimento',
-        'foco nos detalhes visuais',
-        'variacao criativa diferente'
-      ];
-      const angle = angles[(clickCounter - 1) % angles.length];
-      const avoidList = recentNames.slice(-5).join(', ') || 'nenhum';
+      const fallback = hasLettersInContext
+        ? buildVariedFallback(ctx, firstFile?.name || '', maxWords, clickCounter)
+        : buildVariedFallback('', firstFile?.name || '', maxWords, clickCounter);
+      document.getElementById('renamerNameResult').value = fallback;
 
-      let chosenName = '';
-
-      try {
-        setStatus('Analisando conteúdo/contexto e gerando nome diferente...');
-
-        const instruction =
-          `Crie um slug de nome de arquivo em português sem acentos, separado por hífen, com NO MÁXIMO ${maxWords} palavras. ` +
-          `Regras obrigatórias: descreva o conteúdo real da imagem ou contexto informado (${angle}); ` +
-          `NÃO use palavras genéricas como "arte", "criativa", "original", "imagem" ou "arquivo"; ` +
-          `NÃO repita nenhum destes nomes recentes: [${avoidList}]. ` +
-          `Responda APENAS o slug final, sem pontuação e sem extensão.`;
-
-        let resp;
-        if (firstFile && !ctx && window.puter?.ai?.chat) {
-          const dataUrl = await fileToDataUrl(firstFile);
-          try {
-            resp = await puter.ai.chat(`${instruction}\nContexto extra: sem descrição manual, observe a imagem.`, dataUrl);
-          } catch (_) {
-            resp = await puter.ai.chat(`${instruction}\nArquivo: ${firstFile.name}`);
-          }
-        } else {
-          const subject = ctx || (firstFile ? `imagem do arquivo ${firstFile.name}` : 'cena visual');
-          resp = await puter.ai.chat(`${instruction}\nConteúdo/Contexto: ${subject}`);
-        }
-
-        const aiText = extractText(resp);
-        chosenName = sanitizeDescriptiveSlug(aiText, maxWords, true);
-      } catch (e) {
-        setStatus('Aviso Puter (' + (e?.message || e) + '). Gerando nome variado conforme o contexto...');
+      setStatus('Analisando conteúdo/contexto e gerando título...');
+      let dataUrl = '';
+      if (firstFile && !ctx) {
+        try {
+          dataUrl = await fileToDataUrl(firstFile);
+        } catch (_) {}
       }
 
-      if (!chosenName || recentNames.includes(chosenName)) {
-        let offset = 0;
-        let candidate = '';
-        do {
-          candidate = buildVariedFallback(ctx, firstFile?.name || '', maxWords, clickCounter + offset);
-          offset += 1;
-        } while (recentNames.includes(candidate) && offset < 25);
-        chosenName = candidate;
+      const subject = hasLettersInContext
+        ? ctx
+        : (firstFile ? `conteúdo da imagem ${firstFile.name}` : 'cena visual');
+
+      let chosenName = await generateSmartSlug(subject, maxWords, '', clickCounter, dataUrl);
+      if (recentNames.includes(chosenName)) {
+        chosenName = buildVariedFallback(subject, firstFile?.name || '', maxWords, clickCounter + 3);
       }
 
       recentNames.push(chosenName);
       document.getElementById('renamerNameResult').value = chosenName;
-      setStatus('Novo nome gerado: ' + chosenName);
+      setStatus('Título gerado: ' + chosenName);
     }
 
     function downloadRenamedImages() {
@@ -541,36 +562,56 @@
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 2000);
       });
-      setStatus('Download enviado para a pasta de Downloads.');
+      setStatus(`Baixado com nome "${base}" na pasta de Downloads.`);
     }
 
-    function loadTxtInto(event, targetId) {
+    function loadTxtInto(event, targetId, fileNameInputId) {
       const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        document.getElementById(targetId).value = String(reader.result || '');
+        const text = String(reader.result || '');
+        document.getElementById(targetId).value = text;
+        if (fileNameInputId) {
+          const slug = sanitizeDescriptiveSlug(file.name, 4, true) || sanitizeDescriptiveSlug(text, 4, true);
+          if (slug) document.getElementById(fileNameInputId).value = slug;
+        }
         setStatus('Arquivo TXT carregado: ' + file.name);
       };
       reader.readAsText(file, 'utf-8');
     }
 
-    function downloadTextFile(sourceElementId, filename) {
-      const content = document.getElementById(sourceElementId).innerText || '';
+    async function downloadNamedText(outputElementId, inputElementId, fileNameInputId, kind) {
+      const content = document.getElementById(outputElementId).innerText || '';
       if (!content.trim() || content.includes('aparecerá aqui')) {
         setStatus('Não há resultado pronto para baixar.');
         return;
       }
+
+      const inputVal = document.getElementById(inputElementId)?.value || '';
+      const langVal = kind === 'traducao' ? (document.getElementById('translateLang')?.value || '') : '';
+      const rawNameInput = document.getElementById(fileNameInputId)?.value.trim() || '';
+
+      let baseName = sanitizeDescriptiveSlug(rawNameInput, 5, false);
+      if (!baseName) {
+        const contextBasis = [langVal, content.slice(0, 180), inputVal.slice(0, 120)].filter(Boolean).join(' ');
+        baseName = await generateSmartSlug(contextBasis, 4, kind === 'traducao' ? 'traducao' : '', ++clickCounter, '');
+        if (document.getElementById(fileNameInputId)) {
+          document.getElementById(fileNameInputId).value = baseName;
+        }
+      }
+
+      const finalFileName = `${baseName}.txt`;
       const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = filename;
+      a.download = finalFileName;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 2000);
-      setStatus('Arquivo TXT enviado para Downloads.');
+      setStatus(`Arquivo "${finalFileName}" enviado para Downloads.`);
     }
 
     async function runTextStudio() {
@@ -584,8 +625,11 @@
         const resp = await puter.ai.chat(
           `Escreva, revise, corrija e melhore o texto a seguir de forma clara em português:\n\n${input}`
         );
-        document.getElementById('textOutput').innerText = extractText(resp);
-        setStatus('Texto processado com sucesso!');
+        const outText = extractText(resp);
+        document.getElementById('textOutput').innerText = outText;
+        const autoName = await generateSmartSlug(outText.slice(0, 180) || input.slice(0, 140), 4, '', ++clickCounter, '');
+        document.getElementById('textFileName').value = autoName;
+        setStatus('Texto processado! Nome sugerido: ' + autoName + '.txt');
       } catch (e) {
         setStatus('Erro no Text Studio: ' + (e?.message || e));
       }
@@ -603,10 +647,24 @@
         const resp = await puter.ai.chat(
           `Traduza o texto a seguir para ${lang}, entregando apenas a tradução:\n\n${input}`
         );
-        document.getElementById('translateOutput').innerText = extractText(resp);
-        setStatus('Tradução concluída!');
+        const outText = extractText(resp);
+        document.getElementById('translateOutput').innerText = outText;
+        const autoName = await generateSmartSlug(`${lang} ${outText.slice(0, 160) || input.slice(0, 120)}`, 4, 'traducao', ++clickCounter, '');
+        document.getElementById('translateFileName').value = autoName;
+        setStatus('Tradução concluída! Nome sugerido: ' + autoName + '.txt');
       } catch (e) {
         setStatus('Erro na tradução: ' + (e?.message || e));
+      }
+    }
+
+    function syncArtFileNamePreview() {
+      const prompt = document.getElementById('artPrompt').value.trim();
+      const styleSelect = document.getElementById('artStyle');
+      const styleLabel = styleSelect.selectedIndex > 0 ? styleSelect.options[styleSelect.selectedIndex].text.replace(/^\d+\.\s*/, '') : '';
+      const combined = [prompt, styleLabel].filter(Boolean).join(' ');
+      const slug = sanitizeDescriptiveSlug(combined, 4, true);
+      if (slug) {
+        document.getElementById('artFileName').value = slug;
       }
     }
 
@@ -637,7 +695,9 @@
 
     async function runArtGenerator() {
       const rawPrompt = document.getElementById('artPrompt').value.trim();
-      const styleMod = document.getElementById('artStyle').value;
+      const styleSelect = document.getElementById('artStyle');
+      const styleMod = styleSelect.value;
+      const styleLabel = styleSelect.selectedIndex > 0 ? styleSelect.options[styleSelect.selectedIndex].text.replace(/^\d+\.\s*/, '') : '';
       const model = document.getElementById('artModel').value;
       const btn = document.getElementById('generateArtBtn');
 
@@ -672,7 +732,9 @@
           }
         }
         renderImageResult(imgEl);
-        setStatus('Imagem gerada com sucesso no card quadrado!');
+        const smartArtName = await generateSmartSlug(`${rawPrompt} ${styleLabel}`, 4, '', ++clickCounter, '');
+        document.getElementById('artFileName').value = smartArtName;
+        setStatus(`Imagem gerada! Nome pronto para download: ${smartArtName}.png`);
       } catch (e) {
         setStatus('Não foi possível gerar a imagem: ' + (e?.message || JSON.stringify(e)));
       } finally {
@@ -680,20 +742,45 @@
       }
     }
 
-    function downloadGeneratedArt() {
+    async function downloadGeneratedArt() {
       const img = document.querySelector('#artOutput img');
       if (!img || !img.src) {
         setStatus('Gere uma imagem antes de baixar.');
         return;
       }
-      const a = document.createElement('a');
-      a.href = img.src;
-      a.download = 'arte_ai_master_hub.png';
-      a.target = '_blank';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setStatus('Download da imagem iniciado.');
+
+      const rawPrompt = document.getElementById('artPrompt').value.trim();
+      const styleSelect = document.getElementById('artStyle');
+      const styleLabel = styleSelect.selectedIndex > 0 ? styleSelect.options[styleSelect.selectedIndex].text.replace(/^\d+\.\s*/, '') : '';
+      let baseName = sanitizeDescriptiveSlug(document.getElementById('artFileName').value.trim(), 5, false);
+
+      if (!baseName) {
+        baseName = await generateSmartSlug(`${rawPrompt} ${styleLabel}`, 4, '', ++clickCounter, '');
+      }
+
+      const fileName = `${baseName}.png`;
+      try {
+        const resp = await fetch(img.src);
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        setStatus(`Imagem baixada como "${fileName}".`);
+      } catch (_) {
+        const a = document.createElement('a');
+        a.href = img.src;
+        a.download = fileName;
+        a.target = '_blank';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setStatus(`Download iniciado com nome "${fileName}".`);
+      }
     }
   </script>
 </body>
