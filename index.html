@@ -517,16 +517,15 @@
 
     async function connectPuter() {
       try {
-        setStatus('Abrindo autenticação do Puter...');
-        if (window.puter && window.puter.auth && typeof window.puter.auth.signIn === 'function') {
+        setStatus("Conectando conta Puter...");
+        if (window.puter && window.puter.auth && typeof window.puter.auth.signIn === "function") {
           await window.puter.auth.signIn();
-          setStatus('Conta Puter conectada!');
+          setStatus("Conta Puter conectada!");
         } else {
-          window.open('https://puter.com', '_blank');
-          setStatus('Abrindo Puter em nova janela...');
+          setStatus("Modo gratuito ativo. As ferramentas locais e o Modo Custo Zero funcionam sem login.");
         }
       } catch (e) {
-        setStatus('Aviso de login Puter: ' + (e?.message || e));
+        setStatus("Login não concluído agora (você pode usar as ferramentas locais sem conta).");
       }
     }
 
