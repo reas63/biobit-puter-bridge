@@ -15,7 +15,7 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     .wrap {
-      max-width: 780px;
+      max-width: 820px;
       margin: 0 auto;
     }
     .topbar {
@@ -95,6 +95,7 @@
     }
     input[type="text"],
     input[type="number"],
+    input[type="range"],
     select,
     textarea {
       width: 100%;
@@ -106,6 +107,11 @@
       font-size: 14px;
       margin-bottom: 12px;
       font-family: inherit;
+    }
+    input[type="range"] {
+      padding: 6px 0;
+      background: transparent;
+      border: none;
     }
     textarea {
       min-height: 92px;
@@ -168,13 +174,26 @@
       border-radius: 14px;
       padding: 10px;
       overflow: hidden;
+      margin-bottom: 12px;
     }
-    .art-frame img {
+    .art-frame img,
+    .art-frame canvas {
       display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
       border-radius: 10px;
+    }
+    .checkerboard {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
     }
     .file-list {
       font-size: 12px;
@@ -196,9 +215,12 @@
       <button class="tab-btn" id="tab-text" onclick="switchTab('text')">✍️ Text Studio</button>
       <button class="tab-btn" id="tab-translator" onclick="switchTab('translator')">🌐 Tradutor</button>
       <button class="tab-btn" id="tab-art" onclick="switchTab('art')">🎨 Art Studio</button>
+      <button class="tab-btn" id="tab-prompts" onclick="switchTab('prompts')">🎲 Prompts 32+</button>
+      <button class="tab-btn" id="tab-sketch" onclick="switchTab('sketch')">✏️ Virar Desenho</button>
+      <button class="tab-btn" id="tab-bgremove" onclick="switchTab('bgremove')">🪄 Tirar Fundo</button>
     </div>
 
-    <div class="status-box" id="globalStatus">Pronto para usar. Todos os downloads já saem com nome baseado no conteúdo/contexto.</div>
+    <div class="status-box" id="globalStatus">Pronto para usar. Downloads já saem renomeados pelo conteúdo ou contexto.</div>
 
     <!-- 1. AI Image Renamer -->
     <div class="card" id="panel-renamer">
@@ -281,43 +303,11 @@
     <!-- 4. AI Art Studio -->
     <div class="card hidden" id="panel-art">
       <h2>AI Art Studio</h2>
-      <p class="sub">Geração de imagens em formato quadrado com 32 estilos; ao baixar, já renomeia pelo contexto/prompt.</p>
+      <p class="sub">Geração de imagens em formato quadrado com 32+ estilos; ao baixar, já renomeia pelo contexto/prompt.</p>
 
-      <label for="artStyle">Estilo de Arte / Imagem (32 estilos)</label>
+      <label for="artStyle">Estilo de Arte / Imagem (32+ estilos)</label>
       <select id="artStyle" onchange="syncArtFileNamePreview()">
         <option value="">Sem estilo extra (Prompt direto)</option>
-        <option value="photorealistic DSLR photography, natural lighting, sharp focus">1. Fotografia Realista</option>
-        <option value="3D render, stylized clay and smooth shading, soft studio lighting">2. 3D Render Estilizado</option>
-        <option value="detailed pixel art sprite, crisp grid pixels, vibrant palette">3. Pixel Art</option>
-        <option value="anime illustration style, expressive eyes, clean lineart, vibrant colors">4. Anime / Mangá</option>
-        <option value="watercolor painting on textured paper, soft color bleeds">5. Aquarela</option>
-        <option value="classical oil painting on canvas, visible brushstrokes, rich depth">6. Óleo sobre Tela</option>
-        <option value="cyberpunk neon city aesthetic, glowing lights, futuristic atmosphere">7. Cyberpunk Neon</option>
-        <option value="1960s vintage soul album cover aesthetic, warm analog film grain">8. Vintage Analógico (Anos 60)</option>
-        <option value="clean minimalist architectural design, calm palette, uncluttered composition">9. Minimalista Clean</option>
-        <option value="isometric 3D diorama view, neat miniature details, soft shadows">10. Isométrico 3D</option>
-        <option value="fantasy digital concept art, dramatic atmosphere, rich environment">11. Fantasia Épica</option>
-        <option value="sci-fi futuristic concept art, sleek metallic surfaces, cosmic lighting">12. Ficção Científica</option>
-        <option value="hand-drawn ink sketch with crosshatching on paper">13. Desenho a Tinta / Nanquim</option>
-        <option value="colored pencil drawing on paper, layered texture">14. Lápis de Cor</option>
-        <option value="pastel chalk artwork, soft blended pigments">15. Giz Pastel</option>
-        <option value="gouache painting, matte opaque brush texture">16. Guache</option>
-        <option value="comic book art style, bold ink outlines, halftone shading">17. Quadrinhos / HQ</option>
-        <option value="retro synthwave sunset aesthetic, magenta and cyan tones">18. Synthwave / Retrô</option>
-        <option value="noir black and white photography, high contrast dramatic shadows">19. Preto e Branco Noir</option>
-        <option value="pop art screenprint style, bold primary colors, graphic dots">20. Pop Art</option>
-        <option value="surrealist dreamlike artwork, imaginative symbolism">21. Surrealismo</option>
-        <option value="studio portrait photography, soft key light, shallow depth of field">22. Retrato de Estúdio</option>
-        <option value="macro close-up photography, fine surface details">23. Fotografia Macro</option>
-        <option value="golden hour landscape photography, warm sunlight, long shadows">24. Paisagem Golden Hour</option>
-        <option value="cozy interior design photography, warm wood and natural light">25. Design de Interiores Aconchegante</option>
-        <option value="cute chubby character illustration, rounded shapes, cheerful mood">26. Personagem Fofo / Chibi</option>
-        <option value="low poly 3D geometric art, faceted clean surfaces">27. Low Poly 3D</option>
-        <option value="stained glass window art style, luminous colored segments">28. Vitral Colorido</option>
-        <option value="paper cut layered craft art, depth shadows between layers">29. Recorte de Papel 3D</option>
-        <option value="steampunk brass and clockwork aesthetic, Victorian industrial details">30. Steampunk</option>
-        <option value="botanical vintage illustration, detailed flora and natural tones">31. Ilustração Botânica</option>
-        <option value="editorial book cover illustration, expressive storytelling composition">32. Capa de Livro / Editorial</option>
       </select>
 
       <label for="artModel">Modelo</label>
@@ -342,23 +332,181 @@
         <span style="color:#64748b;font-size:13px;text-align:center;">Card quadrado: a imagem gerada aparecerá aqui.</span>
       </div>
     </div>
+
+    <!-- 5. Criador de Prompts Aleatórios (32+ Categorias e Estilos) -->
+    <div class="card hidden" id="panel-prompts">
+      <h2>Criador de Prompts de Arte (32+ Categorias e Estilos)</h2>
+      <p class="sub">Digite uma palavra ou assunto (ou deixe vazio para sortear tudo) e clique para gerar um prompt diferente a cada clique.</p>
+
+      <label for="promptSubjectInput">Palavra ou assunto (opcional)</label>
+      <input type="text" id="promptSubjectInput" placeholder="Ex: cavalo em aquarela, casa na montanha, guitarra soul..." />
+
+      <label for="promptCategorySelect">Categoria / Estilo (ou Aleatório)</label>
+      <select id="promptCategorySelect">
+        <option value="random">🎲 Aleatório entre 32+ estilos e categorias</option>
+      </select>
+
+      <div class="row-actions">
+        <button class="btn-primary" onclick="generateRandomPrompt()">🎲 Gerar Novo Prompt Aleatório</button>
+        <button class="btn-secondary" onclick="copyGeneratedPrompt()">📋 Copiar Prompt</button>
+        <button class="btn-secondary" onclick="sendPromptToArtStudio()">🎨 Enviar ao Art Studio</button>
+      </div>
+
+      <label for="promptResultBox">Prompt gerado (clique novamente para variação diferente)</label>
+      <textarea id="promptResultBox" readonly placeholder="Seu prompt criativo aparecerá aqui..."></textarea>
+    </div>
+
+    <!-- 6. Transformar Imagens em Desenhos -->
+    <div class="card hidden" id="panel-sketch">
+      <h2>Transformar Imagens em Desenhos</h2>
+      <p class="sub">Selecione uma imagem e escolha o estilo de desenho; ao baixar, já sai renomeado conforme o desenho.</p>
+
+      <label for="sketchFileInput">Selecionar Imagem</label>
+      <input type="file" id="sketchFileInput" accept="image/*" onchange="onSketchFileChange(event)" />
+
+      <label for="sketchStyleSelect">Estilo de Desenho</label>
+      <select id="sketchStyleSelect" onchange="renderSketchPreview()">
+        <option value="cartoon">CARTOON</option>
+        <option value="comic">COMIC</option>
+        <option value="flow">FLOW</option>
+        <option value="stamp">STAMP</option>
+        <option value="lucid">LUCID</option>
+        <option value="pen">PEN</option>
+        <option value="marker">MARKER</option>
+        <option value="popart-2">POPART 2</option>
+        <option value="glam">GLAM</option>
+        <option value="cmarker">CMARKER</option>
+        <option value="sketch">SKETCH</option>
+      </select>
+
+      <label for="sketchFileName">Nome do arquivo ao baixar (editável)</label>
+      <input type="text" id="sketchFileName" placeholder="Ex: sketch-imagem" />
+
+      <div class="row-actions">
+        <button class="btn-primary" onclick="renderSketchPreview()">✏️ Aplicar Desenho</button>
+        <button class="btn-secondary" onclick="downloadSketchImage()">💾 Baixar Desenho Renomeado</button>
+      </div>
+
+      <div class="art-frame">
+        <canvas id="sketchCanvas"></canvas>
+      </div>
+    </div>
+
+    <!-- 7. Retirar Fundo de Imagem -->
+    <div class="card hidden" id="panel-bgremove">
+      <h2>Retirar Fundo de Imagem</h2>
+      <p class="sub">Remove o fundo da imagem direto no navegador (PNG transparente) e baixa já renomeado pelo contexto.</p>
+
+      <label for="bgFileInput">Selecionar Imagem</label>
+      <input type="file" id="bgFileInput" accept="image/*" onchange="onBgFileChange(event)" />
+
+      <label for="bgTolerance">Sensibilidade / Tolerância de remoção (<span id="bgToleranceVal">42</span>)</label>
+      <input type="range" id="bgTolerance" min="10" max="120" value="42" oninput="onBgToleranceInput()" />
+
+      <label for="bgFileName">Nome do arquivo PNG sem fundo (editável)</label>
+      <input type="text" id="bgFileName" placeholder="Ex: objeto-sem-fundo" />
+
+      <div class="row-actions">
+        <button class="btn-primary" onclick="removeImageBackground()">🪄 Retirar Fundo</button>
+        <button class="btn-secondary" onclick="downloadBgRemovedImage()">💾 Baixar PNG Sem Fundo</button>
+      </div>
+
+      <div class="art-frame checkerboard">
+        <canvas id="bgCanvas"></canvas>
+      </div>
+    </div>
   </div>
 
   <script>
+    const ART_STYLES = [
+      { label: '1. Fotografia Realista', mod: 'photorealistic DSLR photography, natural lighting, sharp focus' },
+      { label: '2. 3D Render Estilizado', mod: '3D render, stylized clay and smooth shading, soft studio lighting' },
+      { label: '3. Pixel Art', mod: 'detailed pixel art sprite, crisp grid pixels, vibrant palette' },
+      { label: '4. Anime / Mangá', mod: 'anime illustration style, expressive eyes, clean lineart, vibrant colors' },
+      { label: '5. Aquarela', mod: 'watercolor painting on textured paper, soft color bleeds' },
+      { label: '6. Óleo sobre Tela', mod: 'classical oil painting on canvas, visible brushstrokes, rich depth' },
+      { label: '7. Cyberpunk Neon', mod: 'cyberpunk neon city aesthetic, glowing lights, futuristic atmosphere' },
+      { label: '8. Vintage Analógico (Anos 60)', mod: '1960s vintage soul album cover aesthetic, warm analog film grain' },
+      { label: '9. Minimalista Clean', mod: 'clean minimalist architectural design, calm palette, uncluttered composition' },
+      { label: '10. Isométrico 3D', mod: 'isometric 3D diorama view, neat miniature details, soft shadows' },
+      { label: '11. Fantasia Épica', mod: 'fantasy digital concept art, dramatic atmosphere, rich environment' },
+      { label: '12. Ficção Científica', mod: 'sci-fi futuristic concept art, sleek metallic surfaces, cosmic lighting' },
+      { label: '13. Desenho a Tinta / Nanquim', mod: 'hand-drawn ink sketch with crosshatching on paper' },
+      { label: '14. Lápis de Cor', mod: 'colored pencil drawing on paper, layered texture' },
+      { label: '15. Giz Pastel', mod: 'pastel chalk artwork, soft blended pigments' },
+      { label: '16. Guache', mod: 'gouache painting, matte opaque brush texture' },
+      { label: '17. Quadrinhos / HQ', mod: 'comic book art style, bold ink outlines, halftone shading' },
+      { label: '18. Synthwave / Retrô', mod: 'retro synthwave sunset aesthetic, magenta and cyan tones' },
+      { label: '19. Preto e Branco Noir', mod: 'noir black and white photography, high contrast dramatic shadows' },
+      { label: '20. Pop Art', mod: 'pop art screenprint style, bold primary colors, graphic dots' },
+      { label: '21. Surrealismo', mod: 'surrealist dreamlike artwork, imaginative symbolism' },
+      { label: '22. Retrato de Estúdio', mod: 'studio portrait photography, soft key light, shallow depth of field' },
+      { label: '23. Fotografia Macro', mod: 'macro close-up photography, fine surface details' },
+      { label: '24. Paisagem Golden Hour', mod: 'golden hour landscape photography, warm sunlight, long shadows' },
+      { label: '25. Design de Interiores Aconchegante', mod: 'cozy interior design photography, warm wood and natural light' },
+      { label: '26. Personagem Fofo / Chibi', mod: 'cute chubby character illustration, rounded shapes, cheerful mood' },
+      { label: '27. Low Poly 3D', mod: 'low poly 3D geometric art, faceted clean surfaces' },
+      { label: '28. Vitral Colorido', mod: 'stained glass window art style, luminous colored segments' },
+      { label: '29. Recorte de Papel 3D', mod: 'paper cut layered craft art, depth shadows between layers' },
+      { label: '30. Steampunk', mod: 'steampunk brass and clockwork aesthetic, Victorian industrial details' },
+      { label: '31. Ilustração Botânica', mod: 'botanical vintage illustration, detailed flora and natural tones' },
+      { label: '32. Capa de Livro / Editorial', mod: 'editorial book cover illustration, expressive storytelling composition' },
+      { label: '33. Esboço a Carvão', mod: 'expressive charcoal drawing on textured paper, dramatic smudges' }
+    ];
+
+    const RANDOM_SUBJECTS = [
+      'cavalo em aquarela com crina ao vento',
+      'gato curioso olhando pela janela',
+      'pequena casa de tijolos cercada por jardim',
+      'violao acustico em quarto iluminado pelo sol da manha',
+      'coruja pousada em galho antigo na floresta',
+      'bicicleta estacionada ao lado de uma cafeteria',
+      'farol maritimo sobre rochas ao entardecer',
+      'raposa caminhando por trilha de outono'
+    ];
+
+    const RANDOM_COMPOSITIONS = [
+      'composicao equilibrada',
+      'plano medio com profundidade de campo',
+      'luz suave lateral',
+      'cores harmoniosas e detalhadas',
+      'enquadramento limpo e expressivo'
+    ];
+
     let pickedImages = [];
     let recentNames = [];
     let clickCounter = 0;
+    let sketchLoadedImg = null;
+    let sketchOriginalName = 'desenho';
+    let bgLoadedImg = null;
+    let bgOriginalName = 'imagem-sem-fundo';
 
     const BANNED_GENERIC_WORDS = new Set([
-      'arte', 'criativa', 'original', 'imagem', 'arquivo', 'foto', 'fotografia', 'design', 'estilo', 'texto', 'traducao'
+      'arte', 'criativa', 'original', 'imagem', 'arquivo', 'foto', 'fotografia', 'design', 'estilo', 'texto', 'traducao', 'desenho'
     ]);
+
+    function initSelectors() {
+      const artSelect = document.getElementById('artStyle');
+      const promptSelect = document.getElementById('promptCategorySelect');
+      ART_STYLES.forEach((item, idx) => {
+        const opt1 = document.createElement('option');
+        opt1.value = item.mod;
+        opt1.textContent = item.label;
+        artSelect.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = String(idx);
+        opt2.textContent = item.label;
+        promptSelect.appendChild(opt2);
+      });
+    }
 
     function setStatus(msg) {
       document.getElementById('globalStatus').innerText = msg;
     }
 
     function switchTab(tabName) {
-      ['renamer', 'text', 'translator', 'art'].forEach((t) => {
+      ['renamer', 'text', 'translator', 'art', 'prompts', 'sketch', 'bgremove'].forEach((t) => {
         document.getElementById('tab-' + t).classList.toggle('active', t === tabName);
         document.getElementById('panel-' + t).classList.toggle('hidden', t !== tabName);
       });
@@ -404,7 +552,7 @@
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/\.[a-z0-9]+$/i, '')
-        .replace(/[^a-z\s-]/g, ' ')
+        .replace(/[^a-z0-9\s-]/g, ' ')
         .trim()
         .split(/\s+/)
         .filter((w) => w.length >= 2);
@@ -512,9 +660,7 @@
       const firstFile = pickedImages[0] || null;
       const hasLettersInContext = /[a-zà-ú]/i.test(ctx);
 
-      const fallback = hasLettersInContext
-        ? buildVariedFallback(ctx, firstFile?.name || '', maxWords, clickCounter)
-        : buildVariedFallback('', firstFile?.name || '', maxWords, clickCounter);
+      const fallback = buildVariedFallback(ctx, firstFile?.name || '', maxWords, clickCounter);
       document.getElementById('renamerNameResult').value = fallback;
 
       setStatus('Analisando conteúdo/contexto e gerando título...');
@@ -782,6 +928,283 @@
         setStatus(`Download iniciado com nome "${fileName}".`);
       }
     }
+
+    let lastPromptText = '';
+    function generateRandomPrompt() {
+      clickCounter += 1;
+      const customSubject = document.getElementById('promptSubjectInput').value.trim();
+      const catVal = document.getElementById('promptCategorySelect').value;
+
+      let chosenStyleObj;
+      if (catVal === 'random') {
+        const idx = (clickCounter * 7 + Math.floor(Math.random() * ART_STYLES.length)) % ART_STYLES.length;
+        chosenStyleObj = ART_STYLES[idx];
+      } else {
+        chosenStyleObj = ART_STYLES[parseInt(catVal, 10)] || ART_STYLES[0];
+      }
+
+      const subject = customSubject || RANDOM_SUBJECTS[(clickCounter * 3 + Math.floor(Math.random() * RANDOM_SUBJECTS.length)) % RANDOM_SUBJECTS.length];
+      const comp = RANDOM_COMPOSITIONS[(clickCounter + Math.floor(Math.random() * RANDOM_COMPOSITIONS.length)) % RANDOM_COMPOSITIONS.length];
+      const styleClean = chosenStyleObj.label.replace(/^\d+\.\s*/, '');
+
+      let built = `${subject}, ${comp}, ${chosenStyleObj.mod}`;
+      if (built === lastPromptText) {
+        const altComp = RANDOM_COMPOSITIONS[(clickCounter + 2) % RANDOM_COMPOSITIONS.length];
+        built = `${subject}, ${altComp}, ${chosenStyleObj.mod}`;
+      }
+      lastPromptText = built;
+      document.getElementById('promptResultBox').value = built;
+      setStatus(`Prompt gerado (${styleClean}). Clique novamente para outra variação.`);
+    }
+
+    function copyGeneratedPrompt() {
+      const val = document.getElementById('promptResultBox').value.trim();
+      if (!val) {
+        setStatus('Gere um prompt primeiro.');
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).catch(() => {});
+      }
+      setStatus('Prompt copiado!');
+    }
+
+    function sendPromptToArtStudio() {
+      const val = document.getElementById('promptResultBox').value.trim();
+      if (!val) {
+        setStatus('Gere um prompt primeiro.');
+        return;
+      }
+      document.getElementById('artPrompt').value = val;
+      syncArtFileNamePreview();
+      switchTab('art');
+      setStatus('Prompt enviado para o AI Art Studio!');
+    }
+
+    function onSketchFileChange(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      sketchOriginalName = sanitizeDescriptiveSlug(file.name, 3, true) || 'imagem';
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          sketchLoadedImg = img;
+          renderSketchPreview();
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderSketchPreview() {
+      if (!sketchLoadedImg) return;
+      const styleKey = document.getElementById('sketchStyleSelect').value;
+      const canvas = document.getElementById('sketchCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const maxDim = 760;
+      let w = sketchLoadedImg.width;
+      let h = sketchLoadedImg.height;
+      if (w > maxDim || h > maxDim) {
+        const ratio = Math.min(maxDim / w, maxDim / h);
+        w = Math.round(w * ratio);
+        h = Math.round(h * ratio);
+      }
+
+      canvas.width = w;
+      canvas.height = h;
+      ctx.clearRect(0, 0, w, h);
+
+      if (styleKey === 'sketch') {
+        ctx.filter = 'grayscale(100%) contrast(125%)';
+        ctx.drawImage(sketchLoadedImg, 0, 0, w, h);
+        ctx.filter = 'none';
+
+        const invCanvas = document.createElement('canvas');
+        invCanvas.width = w;
+        invCanvas.height = h;
+        const ictx = invCanvas.getContext('2d');
+        ictx.filter = 'grayscale(100%) invert(100%) blur(2.5px)';
+        ictx.drawImage(sketchLoadedImg, 0, 0, w, h);
+
+        ctx.globalCompositeOperation = 'color-dodge';
+        ctx.drawImage(invCanvas, 0, 0, w, h);
+        ctx.globalCompositeOperation = 'source-over';
+      } else if (styleKey === 'pen') {
+        ctx.filter = 'grayscale(100%) contrast(235%) brightness(106%)';
+        ctx.drawImage(sketchLoadedImg, 0, 0, w, h);
+        ctx.filter = 'none';
+      } else if (styleKey === 'comic') {
+        ctx.filter = 'saturate(180%) contrast(160%)';
+        ctx.drawImage(sketchLoadedImg, 0, 0, w, h);
+        ctx.filter = 'none';
+      } else if (styleKey === 'cartoon') {
+        ctx.filter = 'saturate(155%) contrast(125%) brightness(105%)';
+        ctx.drawImage(sketchLoadedImg, 0, 0, w, h);
+        ctx.filter = 'none';
+      } else if (styleKey === 'flow') {
+        const smallW = Math.max(32, Math.round(w / 5));
+        const smallH = Math.max(32, Math.round(h / 5));
+        const tmp = document.createElement('canvas');
+        tmp.width = smallW;
+        tmp.height = smallH;
+        const tctx = tmp.getContext('2d');
+        tctx.filter = 'saturate(145%)';
+        tctx.drawImage(sketchLoadedImg, 0, 0, smallW, smallH);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(tmp, 0, 0, w, h);
+      } else if (styleKey === 'stamp') {
+        ctx.filter = 'grayscale(100%) contrast(260%) brightness(98%)';
+        ctx.drawImage(sketchLoadedImg, 0, 0, w, h);
+        ctx.filter = 'none';
+      } else if (styleKey === 'lucid') {
+        ctx.filter = 'saturate(135%) contrast(118%) brightness(108%)';
+        ctx.drawImage(sketchLoadedImg, 0, 0, w, h);
+        ctx.filter = 'none';
+      } else if (styleKey === 'marker') {
+        ctx.filter = 'saturate(165%) contrast(135%) brightness(104%)';
+        ctx.drawImage(sketchLoadedImg, 0, 0, w, h);
+        ctx.filter = 'none';
+      } else if (styleKey === 'popart-2') {
+        ctx.filter = 'saturate(220%) contrast(175%) hue-rotate(15deg)';
+        ctx.drawImage(sketchLoadedImg, 0, 0, w, h);
+        ctx.filter = 'none';
+      } else if (styleKey === 'glam') {
+        ctx.filter = 'saturate(140%) contrast(112%) brightness(110%) sepia(18%)';
+        ctx.drawImage(sketchLoadedImg, 0, 0, w, h);
+        ctx.filter = 'none';
+      } else if (styleKey === 'cmarker') {
+        ctx.filter = 'saturate(150%) contrast(145%) sepia(12%)';
+        ctx.drawImage(sketchLoadedImg, 0, 0, w, h);
+        ctx.filter = 'none';
+      }
+
+      const prefix = sanitizeDescriptiveSlug(styleKey, 2, false) || 'desenho';
+      document.getElementById('sketchFileName').value = `${prefix}-${sketchOriginalName}`;
+      setStatus(`Estilo ${styleKey.toUpperCase()} aplicado! Pronto para baixar renomeado.`);
+    }
+
+    function downloadSketchImage() {
+      const canvas = document.getElementById('sketchCanvas');
+      if (!sketchLoadedImg || !canvas.width) {
+        setStatus('Selecione uma imagem e aplique o desenho antes de baixar.');
+        return;
+      }
+      const slug = sanitizeDescriptiveSlug(document.getElementById('sketchFileName').value.trim(), 5, false) || `desenho-${sketchOriginalName}`;
+      const fileName = `${slug}.png`;
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        setStatus(`Desenho baixado como "${fileName}".`);
+      }, 'image/png');
+    }
+
+    function onBgToleranceInput() {
+      document.getElementById('bgToleranceVal').innerText = document.getElementById('bgTolerance').value;
+    }
+
+    function onBgFileChange(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      bgOriginalName = sanitizeDescriptiveSlug(file.name, 3, true) || 'imagem';
+      document.getElementById('bgFileName').value = `${bgOriginalName}-sem-fundo`;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          bgLoadedImg = img;
+          const canvas = document.getElementById('bgCanvas');
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0);
+          setStatus('Imagem carregada. Ajuste a tolerância e toque em "Retirar Fundo".');
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeImageBackground() {
+      if (!bgLoadedImg) {
+        setStatus('Selecione uma imagem primeiro.');
+        return;
+      }
+      const tol = parseInt(document.getElementById('bgTolerance').value, 10) || 42;
+      const canvas = document.getElementById('bgCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const maxDim = 900;
+      let w = bgLoadedImg.width;
+      let h = bgLoadedImg.height;
+      if (w > maxDim || h > maxDim) {
+        const ratio = Math.min(maxDim / w, maxDim / h);
+        w = Math.round(w * ratio);
+        h = Math.round(h * ratio);
+      }
+
+      canvas.width = w;
+      canvas.height = h;
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(bgLoadedImg, 0, 0, w, h);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      const r0 = data[0];
+      const g0 = data[1];
+      const b0 = data[2];
+
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+        const dist = Math.sqrt((r - r0) ** 2 + (g - g0) ** 2 + (b - b0) ** 2);
+
+        if (dist <= tol) {
+          data[i + 3] = 0;
+        } else if (dist <= tol * 1.45) {
+          const factor = (dist - tol) / (tol * 0.45);
+          data[i + 3] = Math.round(Math.min(255, Math.max(0, factor * 255)));
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      setStatus('Fundo removido! Pronto para baixar em PNG transparente.');
+    }
+
+    function downloadBgRemovedImage() {
+      const canvas = document.getElementById('bgCanvas');
+      if (!bgLoadedImg || !canvas.width) {
+        setStatus('Selecione uma imagem e remova o fundo antes de baixar.');
+        return;
+      }
+      const slug = sanitizeDescriptiveSlug(document.getElementById('bgFileName').value.trim(), 5, false) || `${bgOriginalName}-sem-fundo`;
+      const fileName = `${slug}.png`;
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        setStatus(`PNG sem fundo baixado como "${fileName}".`);
+      }, 'image/png');
+    }
+
+    initSelectors();
   </script>
 </body>
 </html>
