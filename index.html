@@ -203,13 +203,13 @@
     <!-- 1. AI Image Renamer -->
     <div class="card" id="panel-renamer">
       <h2>AI Image Renamer</h2>
-      <p class="sub">Selecione imagens do dispositivo ou PC, gere nomes curtos e baixe na pasta de Downloads.</p>
+      <p class="sub">Selecione imagens do dispositivo ou PC, gere nomes descritivos em palavras e baixe na pasta de Downloads.</p>
 
       <label for="renamerFiles">Selecionar Imagens (Celular / PC)</label>
       <input type="file" id="renamerFiles" accept="image/*" multiple onchange="onImagesSelected(event)" />
       <div class="file-list" id="renamerFileList">Nenhuma imagem selecionada.</div>
 
-      <label for="renamerContext">Descrição / Contexto (opcional)</label>
+      <label for="renamerContext">Descrição / Contexto (recomendado para nomes precisos)</label>
       <input type="text" id="renamerContext" placeholder="Ex: gato laranja no sofá" />
 
       <label for="renamerWords">Máximo de palavras</label>
@@ -219,7 +219,7 @@
         <button class="btn-primary" onclick="runRenamer()">✨ Gerar Nome Curto</button>
       </div>
 
-      <label for="renamerNameResult">Nome sugerido (editável)</label>
+      <label for="renamerNameResult">Nome sugerido em palavras (editável)</label>
       <input type="text" id="renamerNameResult" placeholder="Ex: gato-laranja-sofa" />
 
       <button class="btn-secondary" onclick="downloadRenamedImages()">💾 Baixar Tudo (Downloads)</button>
@@ -275,7 +275,44 @@
     <!-- 4. AI Art Studio -->
     <div class="card hidden" id="panel-art">
       <h2>AI Art Studio</h2>
-      <p class="sub">Geração de imagens em formato quadrado via Puter.js.</p>
+      <p class="sub">Geração de imagens em formato quadrado com mais de 30 estilos via Puter.js.</p>
+
+      <label for="artStyle">Estilo de Arte / Imagem (32 estilos)</label>
+      <select id="artStyle">
+        <option value="">Sem estilo extra (Prompt direto)</option>
+        <option value="photorealistic DSLR photography, natural lighting, sharp focus">1. Fotografia Realista</option>
+        <option value="3D render, stylized clay and smooth shading, soft studio lighting">2. 3D Render Estilizado</option>
+        <option value="detailed pixel art sprite, crisp grid pixels, vibrant palette">3. Pixel Art</option>
+        <option value="anime illustration style, expressive eyes, clean lineart, vibrant colors">4. Anime / Mangá</option>
+        <option value="watercolor painting on textured paper, soft color bleeds">5. Aquarela</option>
+        <option value="classical oil painting on canvas, visible brushstrokes, rich depth">6. Óleo sobre Tela</option>
+        <option value="cyberpunk neon city aesthetic, glowing lights, futuristic atmosphere">7. Cyberpunk Neon</option>
+        <option value="1960s vintage soul album cover aesthetic, warm analog film grain">8. Vintage Analógico (Anos 60)</option>
+        <option value="clean minimalist architectural design, calm palette, uncluttered composition">9. Minimalista Clean</option>
+        <option value="isometric 3D diorama view, neat miniature details, soft shadows">10. Isométrico 3D</option>
+        <option value="fantasy digital concept art, dramatic atmosphere, rich environment">11. Fantasia Épica</option>
+        <option value="sci-fi futuristic concept art, sleek metallic surfaces, cosmic lighting">12. Ficção Científica</option>
+        <option value="hand-drawn ink sketch with crosshatching on paper">13. Desenho a Tinta / Nanquim</option>
+        <option value="colored pencil drawing on paper, layered texture">14. Lápis de Cor</option>
+        <option value="pastel chalk artwork, soft blended pigments">15. Giz Pastel</option>
+        <option value="gouache painting, matte opaque brush texture">16. Guache</option>
+        <option value="comic book art style, bold ink outlines, halftone shading">17. Quadrinhos / HQ</option>
+        <option value="retro synthwave sunset aesthetic, magenta and cyan tones">18. Synthwave / Retrô</option>
+        <option value="noir black and white photography, high contrast dramatic shadows">19. Preto e Branco Noir</option>
+        <option value="pop art screenprint style, bold primary colors, graphic dots">20. Pop Art</option>
+        <option value="surrealist dreamlike artwork, imaginative symbolism">21. Surrealismo</option>
+        <option value="studio portrait photography, soft key light, shallow depth of field">22. Retrato de Estúdio</option>
+        <option value="macro close-up photography, fine surface details">23. Fotografia Macro</option>
+        <option value="golden hour landscape photography, warm sunlight, long shadows">24. Paisagem Golden Hour</option>
+        <option value="cozy interior design photography, warm wood and natural light">25. Design de Interiores Aconchegante</option>
+        <option value="cute chubby character illustration, rounded shapes, cheerful mood">26. Personagem Fofo / Chibi</option>
+        <option value="low poly 3D geometric art, faceted clean surfaces">27. Low Poly 3D</option>
+        <option value="stained glass window art style, luminous colored segments">28. Vitral Colorido</option>
+        <option value="paper cut layered craft art, depth shadows between layers">29. Recorte de Papel 3D</option>
+        <option value="steampunk brass and clockwork aesthetic, Victorian industrial details">30. Steampunk</option>
+        <option value="botanical vintage illustration, detailed flora and natural tones">31. Ilustração Botânica</option>
+        <option value="editorial book cover illustration, expressive storytelling composition">32. Capa de Livro / Editorial</option>
+      </select>
 
       <label for="artModel">Modelo</label>
       <select id="artModel">
@@ -337,18 +374,26 @@
       return JSON.stringify(resp);
     }
 
-    function sanitizeSlug(raw, maxWords) {
+    function sanitizeWordSlug(raw, maxWords, allowNumericOnly) {
       const words = (raw || '')
         .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/\.[a-z0-9]+$/i, '')
-        .replace(/[^a-z0-9\s-]/g, ' ')
+        .replace(/[^a-z\s-]/g, ' ')
         .trim()
         .split(/\s+/)
-        .filter(Boolean)
+        .filter((w) => w.length >= 2)
         .slice(0, maxWords || 3);
-      return words.length ? words.join('-') : 'imagem-renomeada';
+
+      if (words.length) {
+        return words.join('-');
+      }
+      if (allowNumericOnly) {
+        const digits = (raw || '').replace(/\D+/g, '').slice(0, 12);
+        if (digits) return `arquivo-${digits}`;
+      }
+      return 'imagem-criativa';
     }
 
     function onImagesSelected(event) {
@@ -364,26 +409,29 @@
     async function runRenamer() {
       const ctx = document.getElementById('renamerContext').value.trim();
       const maxWords = parseInt(document.getElementById('renamerWords').value, 10) || 3;
-      const firstName = pickedImages[0]?.name || 'imagem';
-      const fallback = sanitizeSlug(ctx || firstName, maxWords);
+      const firstName = pickedImages[0]?.name || '';
+      const hasLettersInContext = /[a-zà-ú]/i.test(ctx);
+      const fallback = hasLettersInContext
+        ? sanitizeWordSlug(ctx, maxWords, false)
+        : 'imagem-criativa';
+
       document.getElementById('renamerNameResult').value = fallback;
 
-      if (!ctx && !pickedImages.length) {
-        setStatus('Selecione uma imagem ou digite uma descrição.');
-        return;
-      }
+      const subjectPrompt = hasLettersInContext
+        ? ctx
+        : `imagem criativa (arquivo original ${firstName || 'sem-nome'})`;
 
       try {
-        setStatus('Gerando nome curto...');
-        const prompt = `Responda APENAS com um nome curto de arquivo em letras minúsculas separado por hífen, com no máximo ${maxWords} palavras, sem acentos e sem extensão, para: ${ctx || firstName}`;
+        setStatus('Gerando nome descritivo em palavras...');
+        const prompt = `Crie um nome curto de arquivo usando APENAS palavras em português sem acentos separadas por hífen, com no máximo ${maxWords} palavras, sem números sozinhos e sem extensão de arquivo, para: ${subjectPrompt}`;
         const resp = await puter.ai.chat(prompt);
         const text = extractText(resp);
-        if (text) {
-          document.getElementById('renamerNameResult').value = sanitizeSlug(text, maxWords);
-        }
-        setStatus('Nome gerado!');
+        const cleaned = sanitizeWordSlug(text, maxWords, false);
+        document.getElementById('renamerNameResult').value = cleaned;
+        setStatus('Nome gerado: ' + cleaned);
       } catch (e) {
-        setStatus('Erro ao gerar nome: ' + (e?.message || e) + ' (nome base preenchido para salvar).');
+        document.getElementById('renamerNameResult').value = fallback;
+        setStatus('Aviso ao chamar Puter (' + (e?.message || e) + '). Nome em palavras preenchido: ' + fallback);
       }
     }
 
@@ -393,9 +441,10 @@
         return;
       }
       const maxWords = parseInt(document.getElementById('renamerWords').value, 10) || 3;
-      const base = sanitizeSlug(
-        document.getElementById('renamerNameResult').value || document.getElementById('renamerContext').value || pickedImages[0].name,
-        maxWords
+      const base = sanitizeWordSlug(
+        document.getElementById('renamerNameResult').value || document.getElementById('renamerContext').value,
+        maxWords,
+        true
       );
       pickedImages.forEach((file, idx) => {
         const dot = file.name.lastIndexOf('.');
@@ -497,19 +546,20 @@
       }
     }
 
-    async function callTxt2Img(prompt, model) {
+    async function callTxt2Img(finalPrompt, model) {
       if (model && model !== 'default') {
-        return await puter.ai.txt2img(prompt, { model });
+        return await puter.ai.txt2img(finalPrompt, { model });
       }
-      return await puter.ai.txt2img(prompt);
+      return await puter.ai.txt2img(finalPrompt);
     }
 
     async function runArtGenerator() {
-      const prompt = document.getElementById('artPrompt').value.trim();
+      const rawPrompt = document.getElementById('artPrompt').value.trim();
+      const styleMod = document.getElementById('artStyle').value;
       const model = document.getElementById('artModel').value;
       const btn = document.getElementById('generateArtBtn');
 
-      if (!prompt) {
+      if (!rawPrompt) {
         setStatus('Digite uma descrição (prompt) para gerar a imagem.');
         return;
       }
@@ -518,19 +568,20 @@
         return;
       }
 
+      const finalPrompt = styleMod ? `${rawPrompt}, ${styleMod}` : rawPrompt;
       btn.disabled = true;
       setStatus('Gerando imagem no Puter AI...');
 
       try {
         let imgEl;
         try {
-          imgEl = await callTxt2Img(prompt, model);
+          imgEl = await callTxt2Img(finalPrompt, model);
         } catch (firstErr) {
           const msg = String(firstErr?.message || firstErr || '');
           if (msg.toLowerCase().includes('auth') || msg.toLowerCase().includes('unauth') || msg.toLowerCase().includes('sign')) {
             if (puter.auth && typeof puter.auth.signIn === 'function') {
               await puter.auth.signIn();
-              imgEl = await callTxt2Img(prompt, model);
+              imgEl = await callTxt2Img(finalPrompt, model);
             } else {
               throw firstErr;
             }
