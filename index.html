@@ -150,19 +150,30 @@
     .output-box {
       background: #f8fafc;
       border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: 12px;
+      padding: 14px;
       white-space: pre-wrap;
       font-size: 14px;
       line-height: 1.5;
       color: #0f172a;
     }
-    .output-box img {
+    .art-frame {
+      width: 100%;
+      min-height: 400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .art-frame img {
       display: block;
-      max-width: 100%;
-      height: auto;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
       border-radius: 12px;
-      margin: 8px auto 0;
     }
     .file-list {
       font-size: 12px;
@@ -176,7 +187,7 @@
   <div class="wrap">
     <div class="topbar">
       <div class="brand">🚀 AI Master Hub</div>
-      <button class="auth-btn" id="puterAuthBtn" onclick="connectPuter()">🔐 Conectar / Conta Puter</button>
+      <button class="auth-btn" id="puterAuthBtn" onclick="connectPuter()">🔐 Conta Puter</button>
     </div>
 
     <div class="tabs">
@@ -186,7 +197,7 @@
       <button class="tab-btn" id="tab-art" onclick="switchTab('art')">🎨 Art Studio</button>
     </div>
 
-    <div class="status-box" id="globalStatus">Pronto para usar no navegador. Faça login no Puter se solicitado.</div>
+    <div class="status-box" id="globalStatus">Pronto para usar. Se já entrou no Puter, gere direto sem precisar repetir login.</div>
 
     <!-- 1. AI Image Renamer -->
     <div class="card" id="panel-renamer">
@@ -263,7 +274,7 @@
     <!-- 4. AI Art Studio -->
     <div class="card hidden" id="panel-art">
       <h2>AI Art Studio</h2>
-      <p class="sub">Geração de imagens via Puter.js no navegador.</p>
+      <p class="sub">Geração de imagens em formato amplo via Puter.js.</p>
 
       <label for="artModel">Modelo</label>
       <select id="artModel">
@@ -271,15 +282,17 @@
         <option value="stabilityai/stable-diffusion-xl-base-1.0">SDXL</option>
       </select>
 
-      <label for="artPrompt">Descrição da imagem</label>
+      <label for="artPrompt">Descrição da imagem (prompt)</label>
       <textarea id="artPrompt" placeholder="Descreva a imagem que deseja criar..."></textarea>
 
       <div class="row-actions">
-        <button class="btn-primary" onclick="runArtGenerator()">🎨 Gerar Arte</button>
+        <button class="btn-primary" id="generateArtBtn" onclick="runArtGenerator()">🎨 Gerar Arte</button>
         <button class="btn-secondary" onclick="downloadGeneratedArt()">💾 Baixar Imagem</button>
       </div>
 
-      <div class="output-box" id="artOutput">A imagem gerada aparecerá aqui.</div>
+      <div class="art-frame" id="artOutput">
+        <span style="color:#64748b;font-size:13px;">A imagem gerada aparecerá aqui em formato amplo.</span>
+      </div>
     </div>
   </div>
 
@@ -302,9 +315,9 @@
         setStatus('Conectando ao Puter...');
         if (window.puter && puter.auth && typeof puter.auth.signIn === 'function') {
           await puter.auth.signIn();
-          setStatus('Conta Puter conectada com sucesso!');
+          setStatus('Conta Puter conectada!');
         } else {
-          setStatus('SDK do Puter não disponível nesta janela.');
+          setStatus('SDK do Puter não carregado nesta janela.');
         }
       } catch (e) {
         setStatus('Erro ao conectar no Puter: ' + (e?.message || e));
@@ -359,7 +372,7 @@
       }
 
       try {
-        setStatus('Gerando nome curto com Puter AI...');
+        setStatus('Gerando nome curto...');
         const prompt = `Responda APENAS com um nome curto de arquivo em letras minúsculas separado por hífen, com no máximo ${maxWords} palavras, sem acentos e sem extensão, para: ${ctx || firstName}`;
         const resp = await puter.ai.chat(prompt);
         const text = extractText(resp);
@@ -368,7 +381,7 @@
         }
         setStatus('Nome gerado!');
       } catch (e) {
-        setStatus('Aviso ao chamar Puter (' + (e?.message || e) + '). Nome base preenchido para salvar.');
+        setStatus('Erro ao gerar nome: ' + (e?.message || e) + ' (nome base preenchido para salvar).');
       }
     }
 
@@ -434,7 +447,7 @@
         return;
       }
       try {
-        setStatus('Processando texto no Puter AI...');
+        setStatus('Processando texto...');
         const resp = await puter.ai.chat(
           `Escreva, revise, corrija e melhore o texto a seguir de forma clara em português:\n\n${input}`
         );
@@ -464,32 +477,64 @@
       }
     }
 
+    function renderImageResult(imgEl) {
+      const box = document.getElementById('artOutput');
+      box.innerHTML = '';
+      if (imgEl && imgEl.tagName === 'IMG') {
+        box.appendChild(imgEl);
+      } else if (typeof imgEl === 'string') {
+        const im = document.createElement('img');
+        im.src = imgEl;
+        box.appendChild(im);
+      } else if (imgEl?.src) {
+        const im = document.createElement('img');
+        im.src = imgEl.src;
+        box.appendChild(im);
+      } else {
+        box.innerHTML = '<span style="color:#b91c1c;font-size:13px;">A resposta não retornou uma imagem válida.</span>';
+      }
+    }
+
     async function runArtGenerator() {
       const prompt = document.getElementById('artPrompt').value.trim();
       const model = document.getElementById('artModel').value;
+      const btn = document.getElementById('generateArtBtn');
+
       if (!prompt) {
-        setStatus('Digite uma descrição para gerar a imagem.');
+        setStatus('Digite uma descrição (prompt) para gerar a imagem.');
         return;
       }
+      if (!window.puter || !puter.ai || typeof puter.ai.txt2img !== 'function') {
+        setStatus('SDK do Puter ainda não carregou. Aguarde um segundo e tente novamente.');
+        return;
+      }
+
+      btn.disabled = true;
+      setStatus('Gerando imagem com ' + model + '...');
+
       try {
-        setStatus('Gerando imagem no Puter AI...');
-        const imgEl = await puter.ai.txt2img(prompt, { model });
-        const box = document.getElementById('artOutput');
-        box.innerHTML = '';
-        if (imgEl && imgEl.tagName === 'IMG') {
-          box.appendChild(imgEl);
-        } else if (typeof imgEl === 'string') {
-          const im = document.createElement('img');
-          im.src = imgEl;
-          box.appendChild(im);
-        } else if (imgEl?.src) {
-          const im = document.createElement('img');
-          im.src = imgEl.src;
-          box.appendChild(im);
+        let imgEl;
+        try {
+          imgEl = await puter.ai.txt2img(prompt, { model });
+        } catch (firstErr) {
+          const msg = String(firstErr?.message || firstErr || '');
+          if (msg.toLowerCase().includes('auth') || msg.toLowerCase().includes('unauth') || msg.toLowerCase().includes('sign')) {
+            if (puter.auth && typeof puter.auth.signIn === 'function') {
+              await puter.auth.signIn();
+              imgEl = await puter.ai.txt2img(prompt, { model });
+            } else {
+              throw firstErr;
+            }
+          } else {
+            throw firstErr;
+          }
         }
+        renderImageResult(imgEl);
         setStatus('Imagem gerada com sucesso!');
       } catch (e) {
-        setStatus('Erro ao gerar imagem: ' + (e?.message || e));
+        setStatus('Não foi possível gerar a imagem: ' + (e?.message || JSON.stringify(e)));
+      } finally {
+        btn.disabled = false;
       }
     }
 
