@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Master Hub — Puter Bridge</title>
+  <script src="https://js.puter.com/v2/"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: #121212;
+      color: #f3f4f6;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    #status {
+      font-size: 13px;
+      color: #9ca3af;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    #auth-box {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    button {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    #result-text {
+      background: #1b1b1b;
+      border: 1px solid #2c2c2c;
+      border-radius: 10px;
+      padding: 12px;
+      white-space: pre-wrap;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    #result-img img {
+      display: block;
+      max-width: 100%;
+      border-radius: 12px;
+      margin: 8px auto 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="status">Pronto para conectar ao Puter AI.</div>
+  <div id="auth-box"></div>
+  <div id="result-text" style="display:none;"></div>
+  <div id="result-img"></div>
+
+  <script>
+    let lastJob = null;
+
+    function postToApp(payload) {
+      try {
+        if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
+          window.ReactNativeWebView.postMessage(JSON.stringify(payload));
+        }
+      } catch (_) {}
+    }
+
+    function setStatus(msg) {
+      document.getElementById('status').innerText = msg;
+    }
+
+    function extractChatText(resp) {
+      if (!resp) return '';
+      if (typeof resp === 'string') return resp.trim();
+      if (typeof resp.message?.content === 'string') return resp.message.content.trim();
+      if (Array.isArray(resp.message?.content)) {
+        return resp.message.content.map((item) => item?.text || '').join('\n').trim();
+      }
+      if (typeof resp.text === 'string') return resp.text.trim();
+      return JSON.stringify(resp);
+    }
+
+    async function ensureAuth() {
+      try {
+        if (puter && puter.auth && typeof puter.auth.isSignedIn === 'function') {
+          if (!puter.auth.isSignedIn()) {
+            await puter.auth.signIn();
+          }
+        }
+      } catch (_) {}
+    }
+
+    async function handleJob(job) {
+      if (!job || !job.type) return;
+      lastJob = job;
+      document.getElementById('auth-box').innerHTML = '';
+      document.getElementById('result-text').style.display = 'none';
+      document.getElementById('result-img').innerHTML = '';
+
+      const timer = setTimeout(() => {
+        setStatus('Tempo limite atingido ao falar com o Puter.');
+        document.getElementById('auth-box').innerHTML =
+          '<button onclick="manualLogin()">Entrar / Autorizar Puter</button>';
+        postToApp({ ok: false, error: 'timeout' });
+      }, 45000);
+
+      try {
+        if (job.type === 'image') {
+          setStatus('Gerando imagem no Puter AI...');
+          let imgEl;
+          try {
+            imgEl = await puter.ai.txt2img(job.prompt, { model: job.model });
+          } catch (firstErr) {
+            await ensureAuth();
+            imgEl = await puter.ai.txt2img(job.prompt, { model: job.model });
+          }
+          clearTimeout(timer);
+          setStatus('Imagem gerada com sucesso!');
+          const box = document.getElementById('result-img');
+          if (imgEl && imgEl.tagName === 'IMG') {
+            box.appendChild(imgEl);
+          } else if (typeof imgEl === 'string') {
+            const im = document.createElement('img');
+            im.src = imgEl;
+            box.appendChild(im);
+          } else if (imgEl && imgEl.src) {
+            const im = document.createElement('img');
+            im.src = imgEl.src;
+            box.appendChild(im);
+          }
+          postToApp({ ok: true, type: 'image' });
+          return;
+        }
+
+        if (job.type === 'chat') {
+          setStatus('Processando com Puter AI...');
+          let resp;
+          try {
+            resp = await puter.ai.chat(job.prompt);
+          } catch (firstErr) {
+            await ensureAuth();
+            resp = await puter.ai.chat(job.prompt);
+          }
+          clearTimeout(timer);
+          const text = extractChatText(resp);
+          setStatus('Concluído!');
+          const txtBox = document.getElementById('result-text');
+          txtBox.style.display = 'block';
+          txtBox.innerText = text;
+          postToApp({ ok: true, type: 'chat', text });
+        }
+      } catch (err) {
+        clearTimeout(timer);
+        const msg = err?.message || (typeof err === 'string' ? err : JSON.stringify(err));
+        setStatus('Puter: ' + msg);
+        document.getElementById('auth-box').innerHTML =
+          '<button onclick="manualLogin()">Entrar / Autorizar Puter</button>';
+        postToApp({ ok: false, error: msg });
+      }
+    }
+
+    async function manualLogin() {
+      try {
+        setStatus('Abrindo sessão do Puter...');
+        await puter.auth.signIn();
+        document.getElementById('auth-box').innerHTML = '';
+        setStatus('Sessão pronta! Tentando novamente...');
+        if (lastJob) {
+          handleJob(lastJob);
+        }
+      } catch (e) {
+        setStatus('Falha ao autenticar: ' + (e?.message || e));
+      }
+    }
+
+    function onMessageEvent(event) {
+      try {
+        const raw = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+        if (raw && raw.type) {
+          handleJob(raw);
+        }
+      } catch (_) {}
+    }
+
+    window.addEventListener('message', onMessageEvent);
+    document.addEventListener('message', onMessageEvent);
+
+    const params = new URLSearchParams(window.location.search);
+    const b64 = params.get('job');
+    if (b64) {
+      try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(b64))));
+        handleJob(decoded);
+      } catch (_) {}
+    }
+  </script>
+</body>
+</html>
