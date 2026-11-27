@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Master Hub — Web App</title>
+  <script src="https://js.puter.com/v2/"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #f8fafc;
+      color: #0f172a;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .auth-btn {
+      background: #f0f9ff;
+      color: #0284c7;
+      border: 1px solid #0284c7;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 640px) {
+      .tabs { grid-template-columns: repeat(4, 1fr); }
+    }
+    .tab-btn {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      color: #0f172a;
+    }
+    .sub {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: #475569;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      font-family: inherit;
+    }
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+    .row-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .btn-primary {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .status-box {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #334155;
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+    .output-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      white-space: pre-wrap;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #0f172a;
+    }
+    .output-box img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+      margin: 8px auto 0;
+    }
+    .file-list {
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 10px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">🚀 AI Master Hub</div>
+      <button class="auth-btn" id="puterAuthBtn" onclick="connectPuter()">🔐 Conectar / Conta Puter</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-renamer" onclick="switchTab('renamer')">🏷️ Renamer</button>
+      <button class="tab-btn" id="tab-text" onclick="switchTab('text')">✍️ Text Studio</button>
+      <button class="tab-btn" id="tab-translator" onclick="switchTab('translator')">🌐 Tradutor</button>
+      <button class="tab-btn" id="tab-art" onclick="switchTab('art')">🎨 Art Studio</button>
+    </div>
+
+    <div class="status-box" id="globalStatus">Pronto para usar no navegador. Faça login no Puter se solicitado.</div>
+
+    <!-- 1. AI Image Renamer -->
+    <div class="card" id="panel-renamer">
+      <h2>AI Image Renamer</h2>
+      <p class="sub">Selecione imagens do dispositivo ou PC, gere nomes curtos e baixe na pasta de Downloads.</p>
+
+      <label for="renamerFiles">Selecionar Imagens (Celular / PC)</label>
+      <input type="file" id="renamerFiles" accept="image/*" multiple onchange="onImagesSelected(event)" />
+      <div class="file-list" id="renamerFileList">Nenhuma imagem selecionada.</div>
+
+      <label for="renamerContext">Descrição / Contexto (opcional)</label>
+      <input type="text" id="renamerContext" placeholder="Ex: gato laranja no sofá" />
+
+      <label for="renamerWords">Máximo de palavras</label>
+      <input type="number" id="renamerWords" value="3" min="1" max="8" />
+
+      <div class="row-actions">
+        <button class="btn-primary" onclick="runRenamer()">✨ Gerar Nome Curto</button>
+      </div>
+
+      <label for="renamerNameResult">Nome sugerido (editável)</label>
+      <input type="text" id="renamerNameResult" placeholder="Ex: gato-laranja-sofa" />
+
+      <button class="btn-secondary" onclick="downloadRenamedImages()">💾 Baixar Tudo (Downloads)</button>
+    </div>
+
+    <!-- 2. AI Text Studio -->
+    <div class="card hidden" id="panel-text">
+      <h2>AI Text Studio</h2>
+      <p class="sub">Escrita, revisão e download de arquivo .TXT via Puter.</p>
+
+      <div class="row-actions">
+        <label class="btn-secondary" style="margin:0;">
+          📂 Abrir .TXT
+          <input type="file" accept=".txt,text/plain" style="display:none;" onchange="loadTxtInto(event, 'textInput')" />
+        </label>
+        <button class="btn-secondary" onclick="downloadTextFile('textOutput', 'texto_ai_master_hub.txt')">💾 Baixar .TXT</button>
+      </div>
+
+      <label for="textInput">Texto de entrada</label>
+      <textarea id="textInput" placeholder="Digite ou cole seu rascunho para escrever ou corrigir..."></textarea>
+
+      <button class="btn-primary" style="background:#2563eb;" onclick="runTextStudio()">Processar Texto</button>
+
+      <label for="textOutput" style="margin-top:12px;">Resultado</label>
+      <div class="output-box" id="textOutput">O resultado aparecerá aqui.</div>
+    </div>
+
+    <!-- 3. AI File Translator -->
+    <div class="card hidden" id="panel-translator">
+      <h2>AI File Translator</h2>
+      <p class="sub">Traduza textos e arquivos .TXT para qualquer idioma via Puter.</p>
+
+      <div class="row-actions">
+        <label class="btn-secondary" style="margin:0;">
+          📂 Abrir .TXT
+          <input type="file" accept=".txt,text/plain" style="display:none;" onchange="loadTxtInto(event, 'translateInput')" />
+        </label>
+        <button class="btn-secondary" onclick="downloadTextFile('translateOutput', 'traducao_ai_master_hub.txt')">💾 Baixar .TXT</button>
+      </div>
+
+      <label for="translateLang">Idioma de destino</label>
+      <input type="text" id="translateLang" value="Inglês" />
+
+      <label for="translateInput">Texto para traduzir</label>
+      <textarea id="translateInput" placeholder="Cole ou carregue um arquivo .TXT para traduzir..."></textarea>
+
+      <button class="btn-primary" style="background:#9333ea;" onclick="runTranslator()">Traduzir Texto</button>
+
+      <label for="translateOutput" style="margin-top:12px;">Tradução</label>
+      <div class="output-box" id="translateOutput">A tradução aparecerá aqui.</div>
+    </div>
+
+    <!-- 4. AI Art Studio -->
+    <div class="card hidden" id="panel-art">
+      <h2>AI Art Studio</h2>
+      <p class="sub">Geração de imagens via Puter.js no navegador.</p>
+
+      <label for="artModel">Modelo</label>
+      <select id="artModel">
+        <option value="black-forest-labs/FLUX.1-schnell">FLUX.1 Schnell</option>
+        <option value="stabilityai/stable-diffusion-xl-base-1.0">SDXL</option>
+      </select>
+
+      <label for="artPrompt">Descrição da imagem</label>
+      <textarea id="artPrompt" placeholder="Descreva a imagem que deseja criar..."></textarea>
+
+      <div class="row-actions">
+        <button class="btn-primary" onclick="runArtGenerator()">🎨 Gerar Arte</button>
+        <button class="btn-secondary" onclick="downloadGeneratedArt()">💾 Baixar Imagem</button>
+      </div>
+
+      <div class="output-box" id="artOutput">A imagem gerada aparecerá aqui.</div>
+    </div>
+  </div>
+
+  <script>
+    let pickedImages = [];
+
+    function setStatus(msg) {
+      document.getElementById('globalStatus').innerText = msg;
+    }
+
+    function switchTab(tabName) {
+      ['renamer', 'text', 'translator', 'art'].forEach((t) => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === tabName);
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tabName);
+      });
+    }
+
+    async function connectPuter() {
+      try {
+        setStatus('Conectando ao Puter...');
+        if (window.puter && puter.auth && typeof puter.auth.signIn === 'function') {
+          await puter.auth.signIn();
+          setStatus('Conta Puter conectada com sucesso!');
+        } else {
+          setStatus('SDK do Puter não disponível nesta janela.');
+        }
+      } catch (e) {
+        setStatus('Erro ao conectar no Puter: ' + (e?.message || e));
+      }
+    }
+
+    function extractText(resp) {
+      if (!resp) return '';
+      if (typeof resp === 'string') return resp.trim();
+      if (typeof resp.message?.content === 'string') return resp.message.content.trim();
+      if (Array.isArray(resp.message?.content)) {
+        return resp.message.content.map((part) => part?.text || '').join('\n').trim();
+      }
+      if (typeof resp.text === 'string') return resp.text.trim();
+      return JSON.stringify(resp);
+    }
+
+    function sanitizeSlug(raw, maxWords) {
+      const words = (raw || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\.[a-z0-9]+$/i, '')
+        .replace(/[^a-z0-9\s-]/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, maxWords || 3);
+      return words.length ? words.join('-') : 'imagem-renomeada';
+    }
+
+    function onImagesSelected(event) {
+      pickedImages = Array.from(event.target.files || []);
+      if (!pickedImages.length) {
+        document.getElementById('renamerFileList').innerText = 'Nenhuma imagem selecionada.';
+        return;
+      }
+      document.getElementById('renamerFileList').innerText =
+        pickedImages.length + ' arquivo(s): ' + pickedImages.map((f) => f.name).join(', ');
+    }
+
+    async function runRenamer() {
+      const ctx = document.getElementById('renamerContext').value.trim();
+      const maxWords = parseInt(document.getElementById('renamerWords').value, 10) || 3;
+      const firstName = pickedImages[0]?.name || 'imagem';
+      const fallback = sanitizeSlug(ctx || firstName, maxWords);
+      document.getElementById('renamerNameResult').value = fallback;
+
+      if (!ctx && !pickedImages.length) {
+        setStatus('Selecione uma imagem ou digite uma descrição.');
+        return;
+      }
+
+      try {
+        setStatus('Gerando nome curto com Puter AI...');
+        const prompt = `Responda APENAS com um nome curto de arquivo em letras minúsculas separado por hífen, com no máximo ${maxWords} palavras, sem acentos e sem extensão, para: ${ctx || firstName}`;
+        const resp = await puter.ai.chat(prompt);
+        const text = extractText(resp);
+        if (text) {
+          document.getElementById('renamerNameResult').value = sanitizeSlug(text, maxWords);
+        }
+        setStatus('Nome gerado!');
+      } catch (e) {
+        setStatus('Aviso ao chamar Puter (' + (e?.message || e) + '). Nome base preenchido para salvar.');
+      }
+    }
+
+    function downloadRenamedImages() {
+      if (!pickedImages.length) {
+        setStatus('Selecione ao menos uma imagem antes de baixar.');
+        return;
+      }
+      const maxWords = parseInt(document.getElementById('renamerWords').value, 10) || 3;
+      const base = sanitizeSlug(
+        document.getElementById('renamerNameResult').value || document.getElementById('renamerContext').value || pickedImages[0].name,
+        maxWords
+      );
+      pickedImages.forEach((file, idx) => {
+        const dot = file.name.lastIndexOf('.');
+        const ext = dot !== -1 ? file.name.slice(dot).toLowerCase() : '.jpg';
+        const suffix = pickedImages.length > 1 ? `-${idx + 1}` : '';
+        const url = URL.createObjectURL(file);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${base}${suffix}${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      });
+      setStatus('Download enviado para a pasta de Downloads.');
+    }
+
+    function loadTxtInto(event, targetId) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById(targetId).value = String(reader.result || '');
+        setStatus('Arquivo TXT carregado: ' + file.name);
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function downloadTextFile(sourceElementId, filename) {
+      const content = document.getElementById(sourceElementId).innerText || '';
+      if (!content.trim() || content.includes('aparecerá aqui')) {
+        setStatus('Não há resultado pronto para baixar.');
+        return;
+      }
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      setStatus('Arquivo TXT enviado para Downloads.');
+    }
+
+    async function runTextStudio() {
+      const input = document.getElementById('textInput').value.trim();
+      if (!input) {
+        setStatus('Digite ou abra um texto primeiro.');
+        return;
+      }
+      try {
+        setStatus('Processando texto no Puter AI...');
+        const resp = await puter.ai.chat(
+          `Escreva, revise, corrija e melhore o texto a seguir de forma clara em português:\n\n${input}`
+        );
+        document.getElementById('textOutput').innerText = extractText(resp);
+        setStatus('Texto processado com sucesso!');
+      } catch (e) {
+        setStatus('Erro no Text Studio: ' + (e?.message || e));
+      }
+    }
+
+    async function runTranslator() {
+      const input = document.getElementById('translateInput').value.trim();
+      const lang = document.getElementById('translateLang').value.trim() || 'Inglês';
+      if (!input) {
+        setStatus('Digite ou abra um texto para traduzir.');
+        return;
+      }
+      try {
+        setStatus('Traduzindo para ' + lang + '...');
+        const resp = await puter.ai.chat(
+          `Traduza o texto a seguir para ${lang}, entregando apenas a tradução:\n\n${input}`
+        );
+        document.getElementById('translateOutput').innerText = extractText(resp);
+        setStatus('Tradução concluída!');
+      } catch (e) {
+        setStatus('Erro na tradução: ' + (e?.message || e));
+      }
+    }
+
+    async function runArtGenerator() {
+      const prompt = document.getElementById('artPrompt').value.trim();
+      const model = document.getElementById('artModel').value;
+      if (!prompt) {
+        setStatus('Digite uma descrição para gerar a imagem.');
+        return;
+      }
+      try {
+        setStatus('Gerando imagem no Puter AI...');
+        const imgEl = await puter.ai.txt2img(prompt, { model });
+        const box = document.getElementById('artOutput');
+        box.innerHTML = '';
+        if (imgEl && imgEl.tagName === 'IMG') {
+          box.appendChild(imgEl);
+        } else if (typeof imgEl === 'string') {
+          const im = document.createElement('img');
+          im.src = imgEl;
+          box.appendChild(im);
+        } else if (imgEl?.src) {
+          const im = document.createElement('img');
+          im.src = imgEl.src;
+          box.appendChild(im);
+        }
+        setStatus('Imagem gerada com sucesso!');
+      } catch (e) {
+        setStatus('Erro ao gerar imagem: ' + (e?.message || e));
+      }
+    }
+
+    function downloadGeneratedArt() {
+      const img = document.querySelector('#artOutput img');
+      if (!img || !img.src) {
+        setStatus('Gere uma imagem antes de baixar.');
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = img.src;
+      a.download = 'arte_ai_master_hub.png';
+      a.target = '_blank';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setStatus('Download da imagem iniciado.');
+    }
+  </script>
+</body>
+</html>
