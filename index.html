@@ -312,11 +312,9 @@
 
       <label for="artModel">Modelo</label>
       <select id="artModel">
-        <option value="cheapest-auto" selected>💚 Mais Econômico (Padrão automático leve)</option>
-        <option value="gpt-image-1-mini">⚡ GPT Image 1 Mini (Econômico)</option>
-        <option value="default">Padrão Puter (Automático)</option>
-        <option value="gpt-image-1">GPT Image 1</option>
-        <option value="dall-e-3">DALL-E 3</option>
+        <option value="zero-cost-prompt" selected>🛡️ Modo Custo Zero (Montar Prompt + Salvar .TXT Renomeado)</option>
+        <option value="cheapest-auto">💚 Puter Gratuito Leve (Usa apenas saldo grátis disponível)</option>
+        <option value="gpt-image-1-mini">⚡ GPT Image 1 Mini (Cota gratuita Puter)</option>
       </select>
 
       <label for="artPrompt">Descrição da imagem (prompt)</label>
@@ -878,34 +876,47 @@
     }
 
     async function runArtGenerator() {
-      const rawPrompt = document.getElementById('artPrompt').value.trim();
-      const styleSelect = document.getElementById('artStyle');
+      const rawPrompt = document.getElementById("artPrompt").value.trim();
+      const styleSelect = document.getElementById("artStyle");
       const styleMod = styleSelect.value;
-      const styleLabel = styleSelect.selectedIndex > 0 ? styleSelect.options[styleSelect.selectedIndex].text.replace(/^\d+\.\s*/, '') : '';
-      const model = document.getElementById('artModel').value;
-      const btn = document.getElementById('generateArtBtn');
+      const styleLabel = styleSelect.selectedIndex > 0 ? styleSelect.options[styleSelect.selectedIndex].text.replace(/^\d+\.\s*/, "") : "";
+      const model = document.getElementById("artModel").value;
+      const btn = document.getElementById("generateArtBtn");
 
       if (!rawPrompt) {
-        setStatus('Digite uma descrição (prompt) para gerar a imagem.');
-        return;
-      }
-      if (!window.puter || !puter.ai || typeof puter.ai.txt2img !== 'function') {
-        setStatus('SDK do Puter ainda não carregou. Aguarde um segundo e tente novamente.');
+        setStatus("Digite uma descrição (prompt) primeiro.");
         return;
       }
 
-      const finalPrompt = styleMod ? `${rawPrompt}, ${styleMod}` : rawPrompt;
+      const finalPrompt = styleMod ? rawPrompt + ", " + styleMod : rawPrompt;
+      const smartArtName = await generateSmartSlug(rawPrompt + " " + styleLabel, 4, "", ++clickCounter, "");
+      document.getElementById("artFileName").value = smartArtName;
+
+      if (model === "zero-cost-prompt") {
+        const box = document.getElementById("artOutput");
+        box.innerHTML = "<div style=\"padding:14px;text-align:left;font-size:13px;color:#0f172a;line-height:1.5;\"><strong>🛡️ Modo Custo Zero Ativo:</strong><br><br>" +
+          "<strong>Prompt completo:</strong><br>" + finalPrompt + "<br><br>" +
+          "<strong>Arquivo pronto:</strong> " + smartArtName + ".txt</div>";
+        setStatus("Modo Custo Zero: nenhum crédito gasto! Prompt pronto para copiar ou baixar como " + smartArtName + ".txt.");
+        return;
+      }
+
+      if (!window.puter || !puter.ai || typeof puter.ai.txt2img !== "function") {
+        setStatus("SDK do Puter não carregado. Use o Modo Custo Zero sem gastar nada.");
+        return;
+      }
+
       btn.disabled = true;
-      setStatus('Gerando imagem no Puter AI...');
+      setStatus("Verificando cota gratuita no Puter...");
 
       try {
         let imgEl;
         try {
           imgEl = await callTxt2Img(finalPrompt, model);
         } catch (firstErr) {
-          const msg = String(firstErr?.message || firstErr || '');
-          if (msg.toLowerCase().includes('auth') || msg.toLowerCase().includes('unauth') || msg.toLowerCase().includes('sign')) {
-            if (puter.auth && typeof puter.auth.signIn === 'function') {
+          const msg = String(firstErr?.message || firstErr || "");
+          if (msg.toLowerCase().includes("auth") || msg.toLowerCase().includes("unauth") || msg.toLowerCase().includes("sign")) {
+            if (puter.auth && typeof puter.auth.signIn === "function") {
               await puter.auth.signIn();
               imgEl = await callTxt2Img(finalPrompt, model);
             } else {
@@ -916,11 +927,15 @@
           }
         }
         renderImageResult(imgEl);
-        const smartArtName = await generateSmartSlug(`${rawPrompt} ${styleLabel}`, 4, '', ++clickCounter, '');
-        document.getElementById('artFileName').value = smartArtName;
-        setStatus(`Imagem gerada! Nome pronto para download: ${smartArtName}.png`);
+        setStatus("Imagem gerada na cota gratuita! Nome pronto: " + smartArtName + ".png");
       } catch (e) {
-        setStatus('Não foi possível gerar a imagem: ' + (e?.message || JSON.stringify(e)));
+        const rawErr = e?.message || JSON.stringify(e);
+        const lowCredit = /credit|balance|funding|quota|billing/i.test(rawErr);
+        if (lowCredit) {
+          setStatus("Cota gratuita de imagem do Puter atingida neste mês (nenhuma cobrança feita). Use o Modo Custo Zero, Virar Desenho ou Tirar Fundo.");
+        } else {
+          setStatus("Aviso: " + rawErr);
+        }
       } finally {
         btn.disabled = false;
       }
