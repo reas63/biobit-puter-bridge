@@ -400,8 +400,18 @@
       <label for="bgFileInput">Selecionar Imagem</label>
       <input type="file" id="bgFileInput" accept="image/*" onchange="onBgFileChange(event)" />
 
-      <label for="bgTolerance">Sensibilidade / Tolerância de remoção (<span id="bgToleranceVal">42</span>)</label>
-      <input type="range" id="bgTolerance" min="10" max="120" value="42" oninput="onBgToleranceInput()" />
+      <label for="bgTolerance">Sensibilidade / Tolerância de remoção (<span id="bgToleranceVal">36</span>)</label>
+      <input type="range" id="bgTolerance" min="5" max="110" value="36" oninput="onBgToleranceInput()" />
+
+      <label for="bgBrushMode">Ajuste manual na imagem (toque ou arraste no quadro)</label>
+      <select id="bgBrushMode">
+        <option value="none">Apenas visualização (sem pincel)</option>
+        <option value="restore">🖌️ Restaurar Figura (recupera o que o fundo apagou)</option>
+        <option value="erase">🧹 Apagar Fundo (remove sobras ao redor da figura)</option>
+      </select>
+
+      <label for="bgBrushSize">Tamanho do pincel (<span id="bgBrushSizeVal">22</span>px)</label>
+      <input type="range" id="bgBrushSize" min="6" max="60" value="22" oninput="onBgBrushSizeInput()" />
 
       <label for="bgFileName">Nome do arquivo PNG sem fundo (editável)</label>
       <input type="text" id="bgFileName" placeholder="Ex: objeto-sem-fundo" />
@@ -1107,41 +1117,82 @@
       }, 'image/png');
     }
 
+    
+    let bgOriginalSnapshot = null;
+    let bgIsDrawing = false;
+
     function onBgToleranceInput() {
-      document.getElementById('bgToleranceVal').innerText = document.getElementById('bgTolerance').value;
+      document.getElementById("bgToleranceVal").innerText = document.getElementById("bgTolerance").value;
+    }
+
+    function onBgBrushSizeInput() {
+      document.getElementById("bgBrushSizeVal").innerText = document.getElementById("bgBrushSize").value;
     }
 
     function onBgFileChange(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-      bgOriginalName = sanitizeDescriptiveSlug(file.name, 3, true) || 'imagem';
-      document.getElementById('bgFileName').value = `${bgOriginalName}-sem-fundo`;
+      bgClickCount += 1;
+      bgOriginalName = sanitizeDescriptiveSlug(file.name, 3, true) || "objeto";
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
+        bgDataUrl = String(reader.result || "");
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
           bgLoadedImg = img;
-          const canvas = document.getElementById('bgCanvas');
-          canvas.width = img.width;
-          canvas.height = img.height;
-          const ctx = canvas.getContext('2d');
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          ctx.drawImage(img, 0, 0);
-          setStatus('Imagem carregada. Ajuste a tolerância e toque em "Retirar Fundo".');
+          const canvas = document.getElementById("bgCanvas");
+          const maxDim = 900;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          bgOriginalSnapshot = ctx.getImageData(0, 0, w, h);
+          const autoName = await buildContentDerivedName("sem fundo", bgOriginalName, bgClickCount, bgDataUrl);
+          document.getElementById("bgFileName").value = autoName;
+          setStatus("Imagem carregada! Toque em Retirar Fundo e use o pincel se precisar ajustar detalhes.");
         };
-        img.src = String(reader.result || '');
+        img.src = bgDataUrl;
       };
       reader.readAsDataURL(file);
     }
 
-    function removeImageBackground() {
+    function sampleBorderColors(data, w, h) {
+      const samples = [];
+      const stepX = Math.max(1, Math.floor(w / 16));
+      const stepY = Math.max(1, Math.floor(h / 16));
+
+      for (let x = 0; x < w; x += stepX) {
+        const topIdx = x * 4;
+        const botIdx = ((h - 1) * w + x) * 4;
+        samples.push([data[topIdx], data[topIdx + 1], data[topIdx + 2]]);
+        samples.push([data[botIdx], data[botIdx + 1], data[botIdx + 2]]);
+      }
+      for (let y = 0; y < h; y += stepY) {
+        const leftIdx = (y * w) * 4;
+        const rightIdx = (y * w + (w - 1)) * 4;
+        samples.push([data[leftIdx], data[leftIdx + 1], data[leftIdx + 2]]);
+        samples.push([data[rightIdx], data[rightIdx + 1], data[rightIdx + 2]]);
+      }
+      return samples;
+    }
+
+    async function removeImageBackground() {
       if (!bgLoadedImg) {
-        setStatus('Selecione uma imagem primeiro.');
+        setStatus("Selecione uma imagem primeiro.");
         return;
       }
-      const tol = parseInt(document.getElementById('bgTolerance').value, 10) || 42;
-      const canvas = document.getElementById('bgCanvas');
-      const ctx = canvas.getContext('2d');
+      bgClickCount += 1;
+      const tol = parseInt(document.getElementById("bgTolerance").value, 10) || 36;
+      const canvas = document.getElementById("bgCanvas");
+      const ctx = canvas.getContext("2d");
 
       const maxDim = 900;
       let w = bgLoadedImg.width;
@@ -1157,29 +1208,107 @@
       ctx.clearRect(0, 0, w, h);
       ctx.drawImage(bgLoadedImg, 0, 0, w, h);
 
-      const imgData = ctx.getImageData(0, 0, w, h);
-      const data = imgData.data;
+      const baseData = ctx.getImageData(0, 0, w, h);
+      bgOriginalSnapshot = new ImageData(new Uint8ClampedArray(baseData.data), w, h);
 
-      const r0 = data[0];
-      const g0 = data[1];
-      const b0 = data[2];
+      const samples = sampleBorderColors(baseData.data, w, h);
+      const data = baseData.data;
 
       for (let i = 0; i < data.length; i += 4) {
         const r = data[i];
         const g = data[i + 1];
         const b = data[i + 2];
-        const dist = Math.sqrt((r - r0) ** 2 + (g - g0) ** 2 + (b - b0) ** 2);
 
-        if (dist <= tol) {
+        let minDist = Infinity;
+        for (let s = 0; s < samples.length; s++) {
+          const [sr, sg, sb] = samples[s];
+          const d = Math.sqrt((r - sr) ** 2 + (g - sg) ** 2 + (b - sb) ** 2);
+          if (d < minDist) minDist = d;
+        }
+
+        if (minDist <= tol) {
           data[i + 3] = 0;
-        } else if (dist <= tol * 1.45) {
-          const factor = (dist - tol) / (tol * 0.45);
+        } else if (minDist <= tol * 1.35) {
+          const factor = (minDist - tol) / (tol * 0.35);
           data[i + 3] = Math.round(Math.min(255, Math.max(0, factor * 255)));
         }
       }
 
-      ctx.putImageData(imgData, 0, 0);
-      setStatus('Fundo removido! Pronto para baixar em PNG transparente.');
+      ctx.putImageData(baseData, 0, 0);
+      const newName = await buildContentDerivedName("sem fundo", bgOriginalName, bgClickCount, bgDataUrl);
+      document.getElementById("bgFileName").value = newName;
+      setStatus("Fundo processado pelas bordas! Use Restaurar ou Apagar no quadro se houver detalhes.");
+    }
+
+    function applyBrushAtEvent(e) {
+      const mode = document.getElementById("bgBrushMode").value;
+      if (mode === "none" || !bgOriginalSnapshot) return;
+
+      const canvas = document.getElementById("bgCanvas");
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const cx = Math.round(((clientX - rect.left) / rect.width) * canvas.width);
+      const cy = Math.round(((clientY - rect.top) / rect.height) * canvas.height);
+      const radius = parseInt(document.getElementById("bgBrushSize").value, 10) || 22;
+
+      const ctx = canvas.getContext("2d");
+      const current = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const curData = current.data;
+      const origData = bgOriginalSnapshot.data;
+      const r2 = radius * radius;
+
+      const minX = Math.max(0, cx - radius);
+      const maxX = Math.min(canvas.width - 1, cx + radius);
+      const minY = Math.max(0, cy - radius);
+      const maxY = Math.min(canvas.height - 1, cy + radius);
+
+      for (let y = minY; y <= maxY; y++) {
+        for (let x = minX; x <= maxX; x++) {
+          const dx = x - cx;
+          const dy = y - cy;
+          if (dx * dx + dy * dy <= r2) {
+            const idx = (y * canvas.width + x) * 4;
+            if (mode === "restore") {
+              curData[idx] = origData[idx];
+              curData[idx + 1] = origData[idx + 1];
+              curData[idx + 2] = origData[idx + 2];
+              curData[idx + 3] = origData[idx + 3];
+            } else if (mode === "erase") {
+              curData[idx + 3] = 0;
+            }
+          }
+        }
+      }
+
+      ctx.putImageData(current, 0, 0);
+    }
+
+    function bindBgCanvasBrush() {
+      const canvas = document.getElementById("bgCanvas");
+      if (!canvas) return;
+      const start = (e) => {
+        if (document.getElementById("bgBrushMode").value === "none") return;
+        if (e.cancelable) e.preventDefault();
+        bgIsDrawing = true;
+        applyBrushAtEvent(e);
+      };
+      const move = (e) => {
+        if (!bgIsDrawing) return;
+        if (e.cancelable) e.preventDefault();
+        applyBrushAtEvent(e);
+      };
+      const end = () => {
+        bgIsDrawing = false;
+      };
+      canvas.addEventListener("mousedown", start);
+      canvas.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", end);
+      canvas.addEventListener("touchstart", start, { passive: false });
+      canvas.addEventListener("touchmove", move, { passive: false });
+      window.addEventListener("touchend", end);
     }
 
     function downloadBgRemovedImage() {
@@ -1203,8 +1332,24 @@
         setStatus(`PNG sem fundo baixado como "${fileName}".`);
       }, 'image/png');
     }
+      const slug = sanitizeDescriptiveSlug(document.getElementById('bgFileName').value.trim(), 5, false) || `${bgOriginalName}-sem-fundo`;
+      const fileName = `${slug}.png`;
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        setStatus(`PNG sem fundo baixado como "${fileName}".`);
+      }, 'image/png');
+    }
 
     initSelectors();
+    bindBgCanvasBrush();
   </script>
 </body>
 </html>
