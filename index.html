@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Master Hub — Web App</title>
-  <script src="https://js.puter.com/v2/"></script>
+  <script src="https://js.puter.com/v2/" async></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -207,7 +207,7 @@
   <div class="wrap">
     <div class="topbar">
       <div class="brand">🚀 AI Master Hub</div>
-      <button type="button" class="auth-btn" id="puterAuthBtn" onclick="connectPuter()">🔐 Conta Puter</button>
+      <button type="button" class="auth-btn" id="puterAuthBtn" onclick="connectPuter()">🛡️ Modo Gratuito</button>
     </div>
 
     <div class="tabs">
@@ -516,17 +516,7 @@
     }
 
     async function connectPuter() {
-      try {
-        setStatus("Conectando conta Puter...");
-        if (window.puter && window.puter.auth && typeof window.puter.auth.signIn === "function") {
-          await window.puter.auth.signIn();
-          setStatus("Conta Puter conectada!");
-        } else {
-          setStatus("Modo gratuito ativo. As ferramentas locais e o Modo Custo Zero funcionam sem login.");
-        }
-      } catch (e) {
-        setStatus("Login não concluído agora (você pode usar as ferramentas locais sem conta).");
-      }
+      setStatus("Modo Gratuito ativo: Renamer, Prompts 32+, Virar Desenho, Tirar Fundo e Modo Custo Zero funcionam direto sem precisar de login.");
     }
 
     function extractText(resp) {
