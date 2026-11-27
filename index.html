@@ -326,6 +326,7 @@
       <div class="row-actions">
         <button class="btn-primary" id="generateArtBtn" onclick="runArtGenerator()">🎨 Gerar Arte</button>
         <button class="btn-secondary" onclick="downloadGeneratedArt()">💾 Baixar Imagem Renomeada</button>
+        <button class="btn-secondary" onclick="downloadPromptAsTxt()">📄 Baixar Prompt (.TXT)</button>
       </div>
 
       <div class="art-frame" id="artOutput">
@@ -532,7 +533,13 @@
           setStatus('SDK do Puter não carregado nesta janela.');
         }
       } catch (e) {
-        setStatus('Erro ao conectar no Puter: ' + (e?.message || e));
+        const rawErr = e?.message || JSON.stringify(e);
+        const lowCredit = /credit|balance|funding|quota|billing/i.test(rawErr);
+        if (lowCredit) {
+          setStatus("Sem créditos suficientes para gerar imagem no Puter agora. Use Virar Desenho, Tirar Fundo ou Prompts 32+ sem gastar créditos, ou baixe o prompt em .TXT.");
+        } else {
+          setStatus("Não foi possível gerar a imagem: " + rawErr);
+        }
       }
     }
 
@@ -1346,6 +1353,35 @@
         setTimeout(() => URL.revokeObjectURL(url), 2000);
         setStatus(`PNG sem fundo baixado como "${fileName}".`);
       }, 'image/png');
+    }
+
+    
+    async function downloadPromptAsTxt() {
+      const rawPrompt = document.getElementById("artPrompt").value.trim();
+      const styleSelect = document.getElementById("artStyle");
+      const styleMod = styleSelect.value;
+      const styleLabel = styleSelect.selectedIndex > 0 ? styleSelect.options[styleSelect.selectedIndex].text.replace(/^\d+\.\s*/, "") : "";
+      if (!rawPrompt) {
+        setStatus("Digite ou envie um prompt antes de baixar o .TXT.");
+        return;
+      }
+      const fullPrompt = styleMod ? rawPrompt + ", " + styleMod : rawPrompt;
+      let baseName = sanitizeDescriptiveSlug(document.getElementById("artFileName").value.trim(), 5, false);
+      if (!baseName) {
+        baseName = await generateSmartSlug(rawPrompt + " " + styleLabel, 4, "", ++clickCounter, "");
+        document.getElementById("artFileName").value = baseName;
+      }
+      const fileName = "prompt-" + baseName + ".txt";
+      const blob = new Blob([fullPrompt], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      setStatus("Prompt salvo como \"" + fileName + "\".");
     }
 
     initSelectors();
