@@ -207,17 +207,17 @@
   <div class="wrap">
     <div class="topbar">
       <div class="brand">🚀 AI Master Hub</div>
-      <button class="auth-btn" id="puterAuthBtn" onclick="connectPuter()">🔐 Conta Puter</button>
+      <button type="button" class="auth-btn" id="puterAuthBtn" onclick="connectPuter()">🔐 Conta Puter</button>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" id="tab-renamer" onclick="switchTab('renamer')">🏷️ Renamer</button>
-      <button class="tab-btn" id="tab-text" onclick="switchTab('text')">✍️ Text Studio</button>
-      <button class="tab-btn" id="tab-translator" onclick="switchTab('translator')">🌐 Tradutor</button>
-      <button class="tab-btn" id="tab-art" onclick="switchTab('art')">🎨 Art Studio</button>
-      <button class="tab-btn" id="tab-prompts" onclick="switchTab('prompts')">🎲 Prompts 32+</button>
-      <button class="tab-btn" id="tab-sketch" onclick="switchTab('sketch')">✏️ Virar Desenho</button>
-      <button class="tab-btn" id="tab-bgremove" onclick="switchTab('bgremove')">🪄 Tirar Fundo</button>
+      <button type="button" class="tab-btn active" id="tab-renamer" onclick="switchTab('renamer')">🏷️ Renamer</button>
+      <button type="button" class="tab-btn" id="tab-text" onclick="switchTab('text')">✍️ Text Studio</button>
+      <button type="button" class="tab-btn" id="tab-translator" onclick="switchTab('translator')">🌐 Tradutor</button>
+      <button type="button" class="tab-btn" id="tab-art" onclick="switchTab('art')">🎨 Art Studio</button>
+      <button type="button" class="tab-btn" id="tab-prompts" onclick="switchTab('prompts')">🎲 Prompts 32+</button>
+      <button type="button" class="tab-btn" id="tab-sketch" onclick="switchTab('sketch')">✏️ Virar Desenho</button>
+      <button type="button" class="tab-btn" id="tab-bgremove" onclick="switchTab('bgremove')">🪄 Tirar Fundo</button>
     </div>
 
     <div class="status-box" id="globalStatus">Pronto para usar. Downloads já saem renomeados pelo conteúdo ou contexto.</div>
@@ -238,13 +238,13 @@
       <input type="number" id="renamerWords" value="3" min="1" max="8" />
 
       <div class="row-actions">
-        <button class="btn-primary" id="renameBtn" onclick="runRenamer()">✨ Gerar Nome Curto</button>
+        <button type="button" class="btn-primary" id="renameBtn" onclick="runRenamer()">✨ Gerar Nome Curto</button>
       </div>
 
       <label for="renamerNameResult">Título renomeado (editável antes de baixar)</label>
       <input type="text" id="renamerNameResult" placeholder="Ex: cachorro-praia-entardecer" />
 
-      <button class="btn-secondary" onclick="downloadRenamedImages()">💾 Baixar Renomeadas (Downloads)</button>
+      <button type="button" class="btn-secondary" onclick="downloadRenamedImages()">💾 Baixar Renomeadas (Downloads)</button>
     </div>
 
     <!-- 2. AI Text Studio -->
@@ -257,7 +257,7 @@
           📂 Abrir .TXT
           <input type="file" accept=".txt,text/plain" style="display:none;" onchange="loadTxtInto(event, 'textInput', 'textFileName')" />
         </label>
-        <button class="btn-secondary" onclick="downloadNamedText('textOutput', 'textInput', 'textFileName', 'texto')">💾 Baixar .TXT Renomeado</button>
+        <button type="button" class="btn-secondary" onclick="downloadNamedText('textOutput', 'textInput', 'textFileName', 'texto')">💾 Baixar .TXT Renomeado</button>
       </div>
 
       <label for="textFileName">Nome do arquivo .TXT (gerado automaticamente ou editável)</label>
@@ -266,7 +266,7 @@
       <label for="textInput">Texto de entrada</label>
       <textarea id="textInput" placeholder="Digite ou cole seu rascunho para escrever ou corrigir..."></textarea>
 
-      <button class="btn-primary" style="background:#2563eb;" onclick="runTextStudio()">Processar Texto</button>
+      <button type="button" class="btn-primary" style="background:#2563eb;" onclick="runTextStudio()">Processar Texto</button>
 
       <label for="textOutput" style="margin-top:12px;">Resultado</label>
       <div class="output-box" id="textOutput">O resultado aparecerá aqui.</div>
@@ -282,7 +282,7 @@
           📂 Abrir .TXT
           <input type="file" accept=".txt,text/plain" style="display:none;" onchange="loadTxtInto(event, 'translateInput', 'translateFileName')" />
         </label>
-        <button class="btn-secondary" onclick="downloadNamedText('translateOutput', 'translateInput', 'translateFileName', 'traducao')">💾 Baixar .TXT Renomeado</button>
+        <button type="button" class="btn-secondary" onclick="downloadNamedText('translateOutput', 'translateInput', 'translateFileName', 'traducao')">💾 Baixar .TXT Renomeado</button>
       </div>
 
       <label for="translateLang">Idioma de destino</label>
@@ -294,7 +294,7 @@
       <label for="translateInput">Texto para traduzir</label>
       <textarea id="translateInput" placeholder="Cole ou carregue um arquivo .TXT para traduzir..."></textarea>
 
-      <button class="btn-primary" style="background:#9333ea;" onclick="runTranslator()">Traduzir Texto</button>
+      <button type="button" class="btn-primary" style="background:#9333ea;" onclick="runTranslator()">Traduzir Texto</button>
 
       <label for="translateOutput" style="margin-top:12px;">Tradução</label>
       <div class="output-box" id="translateOutput">A tradução aparecerá aqui.</div>
@@ -303,14 +303,14 @@
     <!-- 4. AI Art Studio -->
     <div class="card hidden" id="panel-art">
       <h2>AI Art Studio</h2>
-      <p class="sub">Geração de imagens em formato quadrado com 32+ estilos; ao baixar, já renomeia pelo contexto/prompt.</p>
+      <p class="sub">Modo Custo Zero por padrão e opção gratuita leve quando houver saldo mensal disponível.</p>
 
-      <label for="artStyle">Estilo de Arte / Imagem (32+ estilos)</label>
+      <label for="artStyle">Estilo de Arte / Imagem (33 estilos)</label>
       <select id="artStyle" onchange="syncArtFileNamePreview()">
         <option value="">Sem estilo extra (Prompt direto)</option>
       </select>
 
-      <label for="artModel">Modelo</label>
+      <label for="artModel">Modo / Modelo</label>
       <select id="artModel">
         <option value="zero-cost-prompt" selected>🛡️ Modo Custo Zero (Montar Prompt + Salvar .TXT Renomeado)</option>
         <option value="cheapest-auto">💚 Puter Gratuito Leve (Usa apenas saldo grátis disponível)</option>
@@ -320,47 +320,47 @@
       <label for="artPrompt">Descrição da imagem (prompt)</label>
       <textarea id="artPrompt" placeholder="Descreva a imagem que deseja criar..." oninput="syncArtFileNamePreview()"></textarea>
 
-      <label for="artFileName">Nome do arquivo de imagem ao baixar (editável)</label>
+      <label for="artFileName">Nome do arquivo ao baixar (editável)</label>
       <input type="text" id="artFileName" placeholder="Gerado automaticamente pelo prompt e estilo" />
 
       <div class="row-actions">
-        <button class="btn-primary" id="generateArtBtn" onclick="runArtGenerator()">🎨 Gerar Arte</button>
-        <button class="btn-secondary" onclick="downloadGeneratedArt()">💾 Baixar Imagem Renomeada</button>
-        <button class="btn-secondary" onclick="downloadPromptAsTxt()">📄 Baixar Prompt (.TXT)</button>
+        <button type="button" class="btn-primary" id="generateArtBtn" onclick="runArtGenerator()">🎨 Gerar / Preparar Arte</button>
+        <button type="button" class="btn-secondary" onclick="downloadGeneratedArt()">💾 Baixar Imagem Renomeada</button>
+        <button type="button" class="btn-secondary" onclick="downloadPromptAsTxt()">📄 Baixar Prompt (.TXT)</button>
       </div>
 
       <div class="art-frame" id="artOutput">
-        <span style="color:#64748b;font-size:13px;text-align:center;">Card quadrado: a imagem gerada aparecerá aqui.</span>
+        <span style="color:#64748b;font-size:13px;text-align:center;">Card quadrado: o resultado aparecerá aqui.</span>
       </div>
     </div>
 
-    <!-- 5. Criador de Prompts Aleatórios (32+ Categorias e Estilos) -->
+    <!-- 5. Criador de Prompts Aleatórios -->
     <div class="card hidden" id="panel-prompts">
-      <h2>Criador de Prompts de Arte (32+ Categorias e Estilos)</h2>
-      <p class="sub">Digite uma palavra ou assunto (ou deixe vazio para sortear tudo) e clique para gerar um prompt diferente a cada clique.</p>
+      <h2>Criador de Prompts de Arte (33 Estilos)</h2>
+      <p class="sub">Digite um assunto (ou deixe vazio para sortear) e clique para gerar um prompt diferente.</p>
 
       <label for="promptSubjectInput">Palavra ou assunto (opcional)</label>
-      <input type="text" id="promptSubjectInput" placeholder="Ex: cavalo em aquarela, casa na montanha, guitarra soul..." />
+      <input type="text" id="promptSubjectInput" placeholder="Ex: cavalo em aquarela, casa na montanha..." />
 
       <label for="promptCategorySelect">Categoria / Estilo (ou Aleatório)</label>
       <select id="promptCategorySelect">
-        <option value="random">🎲 Aleatório entre 32+ estilos e categorias</option>
+        <option value="random">🎲 Aleatório entre 33 estilos</option>
       </select>
 
       <div class="row-actions">
-        <button class="btn-primary" onclick="generateRandomPrompt()">🎲 Gerar Novo Prompt Aleatório</button>
-        <button class="btn-secondary" onclick="copyGeneratedPrompt()">📋 Copiar Prompt</button>
-        <button class="btn-secondary" onclick="sendPromptToArtStudio()">🎨 Enviar ao Art Studio</button>
+        <button type="button" class="btn-primary" onclick="generateRandomPrompt()">🎲 Gerar Novo Prompt Aleatório</button>
+        <button type="button" class="btn-secondary" onclick="copyGeneratedPrompt()">📋 Copiar Prompt</button>
+        <button type="button" class="btn-secondary" onclick="sendPromptToArtStudio()">🎨 Enviar ao Art Studio</button>
       </div>
 
-      <label for="promptResultBox">Prompt gerado (clique novamente para variação diferente)</label>
+      <label for="promptResultBox">Prompt gerado</label>
       <textarea id="promptResultBox" readonly placeholder="Seu prompt criativo aparecerá aqui..."></textarea>
     </div>
 
     <!-- 6. Transformar Imagens em Desenhos -->
     <div class="card hidden" id="panel-sketch">
       <h2>Transformar Imagens em Desenhos</h2>
-      <p class="sub">Selecione uma imagem e escolha o estilo de desenho; ao baixar, já sai renomeado conforme o desenho.</p>
+      <p class="sub">Escolha uma imagem e um dos 11 estilos; baixa já renomeado pelo estilo e contexto.</p>
 
       <label for="sketchFileInput">Selecionar Imagem</label>
       <input type="file" id="sketchFileInput" accept="image/*" onchange="onSketchFileChange(event)" />
@@ -384,8 +384,8 @@
       <input type="text" id="sketchFileName" placeholder="Ex: sketch-imagem" />
 
       <div class="row-actions">
-        <button class="btn-primary" onclick="renderSketchPreview()">✏️ Aplicar Desenho</button>
-        <button class="btn-secondary" onclick="downloadSketchImage()">💾 Baixar Desenho Renomeado</button>
+        <button type="button" class="btn-primary" onclick="renderSketchPreview()">✏️ Aplicar Desenho</button>
+        <button type="button" class="btn-secondary" onclick="downloadSketchImage()">💾 Baixar Desenho Renomeado</button>
       </div>
 
       <div class="art-frame">
@@ -396,7 +396,7 @@
     <!-- 7. Retirar Fundo de Imagem -->
     <div class="card hidden" id="panel-bgremove">
       <h2>Retirar Fundo de Imagem</h2>
-      <p class="sub">Remove o fundo da imagem direto no navegador (PNG transparente) e baixa já renomeado pelo contexto.</p>
+      <p class="sub">Remove o fundo pelas bordas com pincéis Restaurar/Apagar e salva PNG renomeado.</p>
 
       <label for="bgFileInput">Selecionar Imagem</label>
       <input type="file" id="bgFileInput" accept="image/*" onchange="onBgFileChange(event)" />
@@ -418,8 +418,8 @@
       <input type="text" id="bgFileName" placeholder="Ex: objeto-sem-fundo" />
 
       <div class="row-actions">
-        <button class="btn-primary" onclick="removeImageBackground()">🪄 Retirar Fundo</button>
-        <button class="btn-secondary" onclick="downloadBgRemovedImage()">💾 Baixar PNG Sem Fundo</button>
+        <button type="button" class="btn-primary" onclick="removeImageBackground()">🪄 Retirar Fundo</button>
+        <button type="button" class="btn-secondary" onclick="downloadBgRemovedImage()">💾 Baixar PNG Sem Fundo</button>
       </div>
 
       <div class="art-frame checkerboard">
@@ -487,30 +487,21 @@
     let pickedImages = [];
     let recentNames = [];
     let clickCounter = 0;
+    let sketchClickCount = 0;
+    let bgClickCount = 0;
     let sketchLoadedImg = null;
-    let sketchOriginalName = 'desenho';
+    let sketchDataUrl = '';
+    let sketchOriginalName = 'cena';
     let bgLoadedImg = null;
-    let bgOriginalName = 'imagem-sem-fundo';
+    let bgDataUrl = '';
+    let bgOriginalName = 'objeto';
+    let bgOriginalSnapshot = null;
+    let bgIsDrawing = false;
+    let lastPromptText = '';
 
     const BANNED_GENERIC_WORDS = new Set([
       'arte', 'criativa', 'original', 'imagem', 'arquivo', 'foto', 'fotografia', 'design', 'estilo', 'texto', 'traducao', 'desenho'
     ]);
-
-    function initSelectors() {
-      const artSelect = document.getElementById('artStyle');
-      const promptSelect = document.getElementById('promptCategorySelect');
-      ART_STYLES.forEach((item, idx) => {
-        const opt1 = document.createElement('option');
-        opt1.value = item.mod;
-        opt1.textContent = item.label;
-        artSelect.appendChild(opt1);
-
-        const opt2 = document.createElement('option');
-        opt2.value = String(idx);
-        opt2.textContent = item.label;
-        promptSelect.appendChild(opt2);
-      });
-    }
 
     function setStatus(msg) {
       document.getElementById('globalStatus').innerText = msg;
@@ -521,25 +512,21 @@
         document.getElementById('tab-' + t).classList.toggle('active', t === tabName);
         document.getElementById('panel-' + t).classList.toggle('hidden', t !== tabName);
       });
+      setStatus('Ferramenta ativa: ' + tabName);
     }
 
     async function connectPuter() {
       try {
-        setStatus('Conectando ao Puter...');
-        if (window.puter && puter.auth && typeof puter.auth.signIn === 'function') {
-          await puter.auth.signIn();
+        setStatus('Abrindo autenticação do Puter...');
+        if (window.puter && window.puter.auth && typeof window.puter.auth.signIn === 'function') {
+          await window.puter.auth.signIn();
           setStatus('Conta Puter conectada!');
         } else {
-          setStatus('SDK do Puter não carregado nesta janela.');
+          window.open('https://puter.com', '_blank');
+          setStatus('Abrindo Puter em nova janela...');
         }
       } catch (e) {
-        const rawErr = e?.message || JSON.stringify(e);
-        const lowCredit = /credit|balance|funding|quota|billing/i.test(rawErr);
-        if (lowCredit) {
-          setStatus("Sem créditos suficientes para gerar imagem no Puter agora. Use Virar Desenho, Tirar Fundo ou Prompts 32+ sem gastar créditos, ou baixe o prompt em .TXT.");
-        } else {
-          setStatus("Não foi possível gerar a imagem: " + rawErr);
-        }
+        setStatus('Aviso de login Puter: ' + (e?.message || e));
       }
     }
 
@@ -618,38 +605,21 @@
     }
 
     async function generateSmartSlug(subjectText, maxWords, prefixWord, seedOffset, dataUrl) {
-      const angles = [
-        'foco no assunto principal',
-        'foco no ambiente e contexto',
-        'foco no detalhe relevante',
-        'variacao descritiva clara'
-      ];
-      const angle = angles[(seedOffset - 1) % angles.length];
-      const avoidList = recentNames.slice(-5).join(', ') || 'nenhum';
-
-      let slug = '';
+      let slug = buildVariedFallback(subjectText, '', maxWords, seedOffset);
       try {
-        const instruction =
-          `Crie um slug de nome de arquivo em português sem acentos, separado por hífen, com NO MÁXIMO ${maxWords} palavras. ` +
-          `Descreva o conteúdo/contexto (${angle}); NÃO use palavras genéricas como "arte", "criativa", "original", "imagem" ou "arquivo"; ` +
-          `NÃO repita: [${avoidList}]. Responda APENAS o slug final, sem extensão e sem pontuação.`;
-
-        let resp;
-        if (dataUrl && window.puter?.ai?.chat) {
-          try {
-            resp = await puter.ai.chat(`${instruction}\nContexto: ${subjectText || 'observar imagem'}`, dataUrl);
-          } catch (_) {
-            resp = await puter.ai.chat(`${instruction}\nContexto: ${subjectText || 'imagem'}`);
-          }
-        } else {
-          resp = await puter.ai.chat(`${instruction}\nContexto: ${subjectText || 'conteudo'}`);
+        if (window.puter && window.puter.ai && typeof window.puter.ai.chat === 'function') {
+          const avoidList = recentNames.slice(-5).join(', ') || 'nenhum';
+          const instruction =
+            `Crie um slug de nome de arquivo em português sem acentos, separado por hífen, com NO MÁXIMO ${maxWords} palavras. ` +
+            `Descreva o conteúdo/contexto; NÃO use palavras genéricas como "arte", "criativa", "original", "imagem" ou "arquivo"; ` +
+            `NÃO repita: [${avoidList}]. Responda APENAS o slug final.`;
+          const resp = dataUrl
+            ? await window.puter.ai.chat(`${instruction}\nContexto: ${subjectText || 'imagem'}`, dataUrl)
+            : await window.puter.ai.chat(`${instruction}\nContexto: ${subjectText || 'conteudo'}`);
+          const aiSlug = sanitizeDescriptiveSlug(extractText(resp), maxWords, true);
+          if (aiSlug) slug = aiSlug;
         }
-        slug = sanitizeDescriptiveSlug(extractText(resp), maxWords, true);
       } catch (_) {}
-
-      if (!slug) {
-        slug = buildVariedFallback(subjectText, '', maxWords, seedOffset);
-      }
 
       if (prefixWord && !slug.startsWith(prefixWord + '-')) {
         const combined = sanitizeDescriptiveSlug(`${prefixWord} ${slug}`, maxWords + 1, false);
@@ -657,6 +627,39 @@
       }
 
       return slug;
+    }
+
+    function getSharedContextHint() {
+      const ctx = (document.getElementById('renamerContext')?.value || '').trim();
+      const artP = (document.getElementById('artPrompt')?.value || '').trim();
+      const prmS = (document.getElementById('promptSubjectInput')?.value || '').trim();
+      return ctx || artP || prmS || '';
+    }
+
+    async function buildContentDerivedName(styleOrTag, fileBaseName, counterNum, dataUrl) {
+      const sharedHint = getSharedContextHint();
+      const combinedSubject = [sharedHint, fileBaseName, styleOrTag].filter(Boolean).join(' ');
+      const rawSlug = await generateSmartSlug(combinedSubject, 4, '', counterNum, dataUrl || '');
+      const styleSlug = sanitizeDescriptiveSlug(styleOrTag, 2, false);
+      const baseSlug = sanitizeDescriptiveSlug(fileBaseName, 2, true);
+
+      const parts = [];
+      if (styleSlug) parts.push(styleSlug);
+      (rawSlug || '').split('-').filter(Boolean).forEach((p) => {
+        if (!parts.includes(p)) parts.push(p);
+      });
+      if (baseSlug) {
+        baseSlug.split('-').filter(Boolean).forEach((p) => {
+          if (!parts.includes(p)) parts.push(p);
+        });
+      }
+
+      const finalSlug = parts.slice(0, 4).join('-') || buildVariedFallback(combinedSubject, fileBaseName, 3, counterNum);
+      if (recentNames.includes(finalSlug)) {
+        return `${finalSlug}-${counterNum}`;
+      }
+      recentNames.push(finalSlug);
+      return finalSlug;
     }
 
     function onImagesSelected(event) {
@@ -680,12 +683,9 @@
       const fallback = buildVariedFallback(ctx, firstFile?.name || '', maxWords, clickCounter);
       document.getElementById('renamerNameResult').value = fallback;
 
-      setStatus('Analisando conteúdo/contexto e gerando título...');
       let dataUrl = '';
       if (firstFile && !ctx) {
-        try {
-          dataUrl = await fileToDataUrl(firstFile);
-        } catch (_) {}
+        try { dataUrl = await fileToDataUrl(firstFile); } catch (_) {}
       }
 
       const subject = hasLettersInContext
@@ -750,7 +750,6 @@
         setStatus('Não há resultado pronto para baixar.');
         return;
       }
-
       const inputVal = document.getElementById(inputElementId)?.value || '';
       const langVal = kind === 'traducao' ? (document.getElementById('translateLang')?.value || '') : '';
       const rawNameInput = document.getElementById(fileNameInputId)?.value.trim() || '';
@@ -785,7 +784,7 @@
       }
       try {
         setStatus('Processando texto...');
-        const resp = await puter.ai.chat(
+        const resp = await window.puter.ai.chat(
           `Escreva, revise, corrija e melhore o texto a seguir de forma clara em português:\n\n${input}`
         );
         const outText = extractText(resp);
@@ -794,7 +793,7 @@
         document.getElementById('textFileName').value = autoName;
         setStatus('Texto processado! Nome sugerido: ' + autoName + '.txt');
       } catch (e) {
-        setStatus('Erro no Text Studio: ' + (e?.message || e));
+        setStatus('Aviso no Text Studio: ' + (e?.message || e));
       }
     }
 
@@ -807,7 +806,7 @@
       }
       try {
         setStatus('Traduzindo para ' + lang + '...');
-        const resp = await puter.ai.chat(
+        const resp = await window.puter.ai.chat(
           `Traduza o texto a seguir para ${lang}, entregando apenas a tradução:\n\n${input}`
         );
         const outText = extractText(resp);
@@ -816,7 +815,7 @@
         document.getElementById('translateFileName').value = autoName;
         setStatus('Tradução concluída! Nome sugerido: ' + autoName + '.txt');
       } catch (e) {
-        setStatus('Erro na tradução: ' + (e?.message || e));
+        setStatus('Aviso na tradução: ' + (e?.message || e));
       }
     }
 
@@ -844,97 +843,62 @@
         const im = document.createElement('img');
         im.src = imgEl.src;
         box.appendChild(im);
-      } else {
-        box.innerHTML = '<span style="color:#b91c1c;font-size:13px;text-align:center;">A resposta não retornou uma imagem válida.</span>';
       }
     }
 
     async function callTxt2Img(finalPrompt, model) {
-      if (!model || model === "cheapest-auto") {
-        const cheapCandidates = ["gpt-image-1-mini", undefined];
-        let lastErr = null;
-        for (const cand of cheapCandidates) {
-          try {
-            if (cand) {
-              return await puter.ai.txt2img(finalPrompt, { model: cand, quality: "low" });
-            }
-            return await puter.ai.txt2img(finalPrompt);
-          } catch (err) {
-            lastErr = err;
-            const m = String(err?.message || err || "");
-            if (/credit|balance|funding|quota|billing/i.test(m)) {
-              throw err;
-            }
-          }
+      if (!model || model === 'cheapest-auto') {
+        try {
+          return await window.puter.ai.txt2img(finalPrompt, { model: 'gpt-image-1-mini', quality: 'low' });
+        } catch (err) {
+          if (/credit|balance|funding|quota|billing/i.test(String(err?.message || err || ''))) throw err;
+          return await window.puter.ai.txt2img(finalPrompt);
         }
-        throw lastErr || new Error("Nenhum modelo econômico disponível");
       }
-      if (model === "default") {
-        return await puter.ai.txt2img(finalPrompt);
-      }
-      return await puter.ai.txt2img(finalPrompt, { model });
+      return await window.puter.ai.txt2img(finalPrompt, { model });
     }
 
     async function runArtGenerator() {
-      const rawPrompt = document.getElementById("artPrompt").value.trim();
-      const styleSelect = document.getElementById("artStyle");
+      const rawPrompt = document.getElementById('artPrompt').value.trim();
+      const styleSelect = document.getElementById('artStyle');
       const styleMod = styleSelect.value;
-      const styleLabel = styleSelect.selectedIndex > 0 ? styleSelect.options[styleSelect.selectedIndex].text.replace(/^\d+\.\s*/, "") : "";
-      const model = document.getElementById("artModel").value;
-      const btn = document.getElementById("generateArtBtn");
+      const styleLabel = styleSelect.selectedIndex > 0 ? styleSelect.options[styleSelect.selectedIndex].text.replace(/^\d+\.\s*/, '') : '';
+      const model = document.getElementById('artModel').value;
+      const btn = document.getElementById('generateArtBtn');
 
       if (!rawPrompt) {
-        setStatus("Digite uma descrição (prompt) primeiro.");
+        setStatus('Digite uma descrição (prompt) primeiro.');
         return;
       }
 
-      const finalPrompt = styleMod ? rawPrompt + ", " + styleMod : rawPrompt;
-      const smartArtName = await generateSmartSlug(rawPrompt + " " + styleLabel, 4, "", ++clickCounter, "");
-      document.getElementById("artFileName").value = smartArtName;
+      const finalPrompt = styleMod ? `${rawPrompt}, ${styleMod}` : rawPrompt;
+      const smartArtName = await generateSmartSlug(`${rawPrompt} ${styleLabel}`, 4, '', ++clickCounter, '');
+      document.getElementById('artFileName').value = smartArtName;
 
-      if (model === "zero-cost-prompt") {
-        const box = document.getElementById("artOutput");
-        box.innerHTML = "<div style=\"padding:14px;text-align:left;font-size:13px;color:#0f172a;line-height:1.5;\"><strong>🛡️ Modo Custo Zero Ativo:</strong><br><br>" +
-          "<strong>Prompt completo:</strong><br>" + finalPrompt + "<br><br>" +
-          "<strong>Arquivo pronto:</strong> " + smartArtName + ".txt</div>";
-        setStatus("Modo Custo Zero: nenhum crédito gasto! Prompt pronto para copiar ou baixar como " + smartArtName + ".txt.");
+      if (model === 'zero-cost-prompt') {
+        const box = document.getElementById('artOutput');
+        box.innerHTML = `<div style="padding:14px;text-align:left;font-size:13px;color:#0f172a;line-height:1.5;"><strong>Modo Custo Zero Ativo:</strong><br><br><strong>Prompt completo:</strong><br>${finalPrompt}<br><br><strong>Arquivo pronto:</strong> ${smartArtName}.txt</div>`;
+        setStatus(`Modo Custo Zero: nenhum crédito gasto! Prompt pronto como ${smartArtName}.txt.`);
         return;
       }
 
-      if (!window.puter || !puter.ai || typeof puter.ai.txt2img !== "function") {
-        setStatus("SDK do Puter não carregado. Use o Modo Custo Zero sem gastar nada.");
+      if (!window.puter || !window.puter.ai || typeof window.puter.ai.txt2img !== 'function') {
+        setStatus('SDK do Puter não disponível agora. Use o Modo Custo Zero.');
         return;
       }
 
       btn.disabled = true;
-      setStatus("Verificando cota gratuita no Puter...");
-
+      setStatus('Verificando cota gratuita no Puter...');
       try {
-        let imgEl;
-        try {
-          imgEl = await callTxt2Img(finalPrompt, model);
-        } catch (firstErr) {
-          const msg = String(firstErr?.message || firstErr || "");
-          if (msg.toLowerCase().includes("auth") || msg.toLowerCase().includes("unauth") || msg.toLowerCase().includes("sign")) {
-            if (puter.auth && typeof puter.auth.signIn === "function") {
-              await puter.auth.signIn();
-              imgEl = await callTxt2Img(finalPrompt, model);
-            } else {
-              throw firstErr;
-            }
-          } else {
-            throw firstErr;
-          }
-        }
+        const imgEl = await callTxt2Img(finalPrompt, model);
         renderImageResult(imgEl);
-        setStatus("Imagem gerada na cota gratuita! Nome pronto: " + smartArtName + ".png");
+        setStatus(`Imagem gerada! Nome pronto: ${smartArtName}.png`);
       } catch (e) {
         const rawErr = e?.message || JSON.stringify(e);
-        const lowCredit = /credit|balance|funding|quota|billing/i.test(rawErr);
-        if (lowCredit) {
-          setStatus("Cota gratuita de imagem do Puter atingida neste mês (nenhuma cobrança feita). Use o Modo Custo Zero, Virar Desenho ou Tirar Fundo.");
+        if (/credit|balance|funding|quota|billing/i.test(rawErr)) {
+          setStatus('Sem créditos de imagem no Puter agora (sem cobrança). Use Modo Custo Zero, Virar Desenho ou Tirar Fundo.');
         } else {
-          setStatus("Aviso: " + rawErr);
+          setStatus('Aviso: ' + rawErr);
         }
       } finally {
         btn.disabled = false;
@@ -944,19 +908,14 @@
     async function downloadGeneratedArt() {
       const img = document.querySelector('#artOutput img');
       if (!img || !img.src) {
-        setStatus('Gere uma imagem antes de baixar.');
+        setStatus('Nenhuma imagem gerada no quadro para baixar.');
         return;
       }
-
       const rawPrompt = document.getElementById('artPrompt').value.trim();
       const styleSelect = document.getElementById('artStyle');
       const styleLabel = styleSelect.selectedIndex > 0 ? styleSelect.options[styleSelect.selectedIndex].text.replace(/^\d+\.\s*/, '') : '';
-      let baseName = sanitizeDescriptiveSlug(document.getElementById('artFileName').value.trim(), 5, false);
-
-      if (!baseName) {
-        baseName = await generateSmartSlug(`${rawPrompt} ${styleLabel}`, 4, '', ++clickCounter, '');
-      }
-
+      const baseName = sanitizeDescriptiveSlug(document.getElementById('artFileName').value.trim(), 5, false) ||
+        await generateSmartSlug(`${rawPrompt} ${styleLabel}`, 4, '', ++clickCounter, '');
       const fileName = `${baseName}.png`;
       try {
         const resp = await fetch(img.src);
@@ -970,31 +929,42 @@
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 2000);
         setStatus(`Imagem baixada como "${fileName}".`);
-      } catch (_) {
-        const a = document.createElement('a');
-        a.href = img.src;
-        a.download = fileName;
-        a.target = '_blank';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setStatus(`Download iniciado com nome "${fileName}".`);
-      }
+      } catch (_) {}
     }
 
-    let lastPromptText = '';
+    async function downloadPromptAsTxt() {
+      const rawPrompt = document.getElementById('artPrompt').value.trim();
+      const styleSelect = document.getElementById('artStyle');
+      const styleMod = styleSelect.value;
+      const styleLabel = styleSelect.selectedIndex > 0 ? styleSelect.options[styleSelect.selectedIndex].text.replace(/^\d+\.\s*/, '') : '';
+      if (!rawPrompt) {
+        setStatus('Digite um prompt antes de baixar o .TXT.');
+        return;
+      }
+      const fullPrompt = styleMod ? `${rawPrompt}, ${styleMod}` : rawPrompt;
+      const baseName = sanitizeDescriptiveSlug(document.getElementById('artFileName').value.trim(), 5, false) ||
+        await generateSmartSlug(`${rawPrompt} ${styleLabel}`, 4, '', ++clickCounter, '');
+      const fileName = `prompt-${baseName}.txt`;
+      const blob = new Blob([fullPrompt], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      setStatus(`Prompt salvo como "${fileName}".`);
+    }
+
     function generateRandomPrompt() {
       clickCounter += 1;
       const customSubject = document.getElementById('promptSubjectInput').value.trim();
       const catVal = document.getElementById('promptCategorySelect').value;
 
-      let chosenStyleObj;
-      if (catVal === 'random') {
-        const idx = (clickCounter * 7 + Math.floor(Math.random() * ART_STYLES.length)) % ART_STYLES.length;
-        chosenStyleObj = ART_STYLES[idx];
-      } else {
-        chosenStyleObj = ART_STYLES[parseInt(catVal, 10)] || ART_STYLES[0];
-      }
+      const chosenStyleObj = catVal === 'random'
+        ? ART_STYLES[(clickCounter * 7 + Math.floor(Math.random() * ART_STYLES.length)) % ART_STYLES.length]
+        : (ART_STYLES[parseInt(catVal, 10)] || ART_STYLES[0]);
 
       const subject = customSubject || RANDOM_SUBJECTS[(clickCounter * 3 + Math.floor(Math.random() * RANDOM_SUBJECTS.length)) % RANDOM_SUBJECTS.length];
       const comp = RANDOM_COMPOSITIONS[(clickCounter + Math.floor(Math.random() * RANDOM_COMPOSITIONS.length)) % RANDOM_COMPOSITIONS.length];
@@ -1007,7 +977,7 @@
       }
       lastPromptText = built;
       document.getElementById('promptResultBox').value = built;
-      setStatus(`Prompt gerado (${styleClean}). Clique novamente para outra variação.`);
+      setStatus(`Prompt gerado (${styleClean}).`);
     }
 
     function copyGeneratedPrompt() {
@@ -1034,24 +1004,26 @@
       setStatus('Prompt enviado para o AI Art Studio!');
     }
 
-    function onSketchFileChange(event) {
+    async function onSketchFileChange(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-      sketchOriginalName = sanitizeDescriptiveSlug(file.name, 3, true) || 'imagem';
+      sketchOriginalName = sanitizeDescriptiveSlug(file.name, 3, true) || 'cena';
       const reader = new FileReader();
       reader.onload = () => {
+        sketchDataUrl = String(reader.result || '');
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
           sketchLoadedImg = img;
-          renderSketchPreview();
+          await renderSketchPreview();
         };
-        img.src = String(reader.result || '');
+        img.src = sketchDataUrl;
       };
       reader.readAsDataURL(file);
     }
 
-    function renderSketchPreview() {
+    async function renderSketchPreview() {
       if (!sketchLoadedImg) return;
+      sketchClickCount += 1;
       const styleKey = document.getElementById('sketchStyleSelect').value;
       const canvas = document.getElementById('sketchCanvas');
       const ctx = canvas.getContext('2d');
@@ -1073,16 +1045,14 @@
         ctx.filter = 'grayscale(100%) contrast(125%)';
         ctx.drawImage(sketchLoadedImg, 0, 0, w, h);
         ctx.filter = 'none';
-
-        const invCanvas = document.createElement('canvas');
-        invCanvas.width = w;
-        invCanvas.height = h;
-        const ictx = invCanvas.getContext('2d');
+        const inv = document.createElement('canvas');
+        inv.width = w;
+        inv.height = h;
+        const ictx = inv.getContext('2d');
         ictx.filter = 'grayscale(100%) invert(100%) blur(2.5px)';
         ictx.drawImage(sketchLoadedImg, 0, 0, w, h);
-
         ctx.globalCompositeOperation = 'color-dodge';
-        ctx.drawImage(invCanvas, 0, 0, w, h);
+        ctx.drawImage(inv, 0, 0, w, h);
         ctx.globalCompositeOperation = 'source-over';
       } else if (styleKey === 'pen') {
         ctx.filter = 'grayscale(100%) contrast(235%) brightness(106%)';
@@ -1097,15 +1067,14 @@
         ctx.drawImage(sketchLoadedImg, 0, 0, w, h);
         ctx.filter = 'none';
       } else if (styleKey === 'flow') {
-        const smallW = Math.max(32, Math.round(w / 5));
-        const smallH = Math.max(32, Math.round(h / 5));
+        const sw = Math.max(32, Math.round(w / 5));
+        const sh = Math.max(32, Math.round(h / 5));
         const tmp = document.createElement('canvas');
-        tmp.width = smallW;
-        tmp.height = smallH;
+        tmp.width = sw;
+        tmp.height = sh;
         const tctx = tmp.getContext('2d');
         tctx.filter = 'saturate(145%)';
-        tctx.drawImage(sketchLoadedImg, 0, 0, smallW, smallH);
-        ctx.imageSmoothingEnabled = true;
+        tctx.drawImage(sketchLoadedImg, 0, 0, sw, sh);
         ctx.drawImage(tmp, 0, 0, w, h);
       } else if (styleKey === 'stamp') {
         ctx.filter = 'grayscale(100%) contrast(260%) brightness(98%)';
@@ -1133,18 +1102,22 @@
         ctx.filter = 'none';
       }
 
-      const prefix = sanitizeDescriptiveSlug(styleKey, 2, false) || 'desenho';
-      document.getElementById('sketchFileName').value = `${prefix}-${sketchOriginalName}`;
-      setStatus(`Estilo ${styleKey.toUpperCase()} aplicado! Pronto para baixar renomeado.`);
+      const newName = await buildContentDerivedName(styleKey, sketchOriginalName, sketchClickCount, sketchDataUrl);
+      document.getElementById('sketchFileName').value = newName;
+      setStatus(`Estilo ${styleKey.toUpperCase()} aplicado! Novo nome: ${newName}.png`);
     }
 
-    function downloadSketchImage() {
+    async function downloadSketchImage() {
       const canvas = document.getElementById('sketchCanvas');
       if (!sketchLoadedImg || !canvas.width) {
         setStatus('Selecione uma imagem e aplique o desenho antes de baixar.');
         return;
       }
-      const slug = sanitizeDescriptiveSlug(document.getElementById('sketchFileName').value.trim(), 5, false) || `desenho-${sketchOriginalName}`;
+      sketchClickCount += 1;
+      const styleKey = document.getElementById('sketchStyleSelect').value;
+      const typed = sanitizeDescriptiveSlug(document.getElementById('sketchFileName').value.trim(), 5, false);
+      const slug = typed || await buildContentDerivedName(styleKey, sketchOriginalName, sketchClickCount, sketchDataUrl);
+      document.getElementById('sketchFileName').value = slug;
       const fileName = `${slug}.png`;
       canvas.toBlob((blob) => {
         if (!blob) return;
@@ -1156,34 +1129,30 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 2000);
-        setStatus(`Desenho baixado como "${fileName}".`);
+        setStatus(`Desenho salvo como "${fileName}".`);
       }, 'image/png');
     }
 
-    
-    let bgOriginalSnapshot = null;
-    let bgIsDrawing = false;
-
     function onBgToleranceInput() {
-      document.getElementById("bgToleranceVal").innerText = document.getElementById("bgTolerance").value;
+      document.getElementById('bgToleranceVal').innerText = document.getElementById('bgTolerance').value;
     }
 
     function onBgBrushSizeInput() {
-      document.getElementById("bgBrushSizeVal").innerText = document.getElementById("bgBrushSize").value;
+      document.getElementById('bgBrushSizeVal').innerText = document.getElementById('bgBrushSize').value;
     }
 
     function onBgFileChange(event) {
       const file = event.target.files?.[0];
       if (!file) return;
       bgClickCount += 1;
-      bgOriginalName = sanitizeDescriptiveSlug(file.name, 3, true) || "objeto";
+      bgOriginalName = sanitizeDescriptiveSlug(file.name, 3, true) || 'objeto';
       const reader = new FileReader();
-      reader.onload = async () => {
-        bgDataUrl = String(reader.result || "");
+      reader.onload = () => {
+        bgDataUrl = String(reader.result || '');
         const img = new Image();
         img.onload = async () => {
           bgLoadedImg = img;
-          const canvas = document.getElementById("bgCanvas");
+          const canvas = document.getElementById('bgCanvas');
           const maxDim = 900;
           let w = img.width;
           let h = img.height;
@@ -1194,13 +1163,13 @@
           }
           canvas.width = w;
           canvas.height = h;
-          const ctx = canvas.getContext("2d");
+          const ctx = canvas.getContext('2d');
           ctx.clearRect(0, 0, w, h);
           ctx.drawImage(img, 0, 0, w, h);
           bgOriginalSnapshot = ctx.getImageData(0, 0, w, h);
-          const autoName = await buildContentDerivedName("sem fundo", bgOriginalName, bgClickCount, bgDataUrl);
-          document.getElementById("bgFileName").value = autoName;
-          setStatus("Imagem carregada! Toque em Retirar Fundo e use o pincel se precisar ajustar detalhes.");
+          const autoName = await buildContentDerivedName('sem fundo', bgOriginalName, bgClickCount, bgDataUrl);
+          document.getElementById('bgFileName').value = autoName;
+          setStatus(`Imagem carregada! Nome sugerido: ${autoName}.png`);
         };
         img.src = bgDataUrl;
       };
@@ -1211,31 +1180,30 @@
       const samples = [];
       const stepX = Math.max(1, Math.floor(w / 16));
       const stepY = Math.max(1, Math.floor(h / 16));
-
       for (let x = 0; x < w; x += stepX) {
-        const topIdx = x * 4;
-        const botIdx = ((h - 1) * w + x) * 4;
-        samples.push([data[topIdx], data[topIdx + 1], data[topIdx + 2]]);
-        samples.push([data[botIdx], data[botIdx + 1], data[botIdx + 2]]);
+        const t = x * 4;
+        const b = ((h - 1) * w + x) * 4;
+        samples.push([data[t], data[t + 1], data[t + 2]]);
+        samples.push([data[b], data[b + 1], data[b + 2]]);
       }
       for (let y = 0; y < h; y += stepY) {
-        const leftIdx = (y * w) * 4;
-        const rightIdx = (y * w + (w - 1)) * 4;
-        samples.push([data[leftIdx], data[leftIdx + 1], data[leftIdx + 2]]);
-        samples.push([data[rightIdx], data[rightIdx + 1], data[rightIdx + 2]]);
+        const l = (y * w) * 4;
+        const r = (y * w + (w - 1)) * 4;
+        samples.push([data[l], data[l + 1], data[l + 2]]);
+        samples.push([data[r], data[r + 1], data[r + 2]]);
       }
       return samples;
     }
 
     async function removeImageBackground() {
       if (!bgLoadedImg) {
-        setStatus("Selecione uma imagem primeiro.");
+        setStatus('Selecione uma imagem primeiro.');
         return;
       }
       bgClickCount += 1;
-      const tol = parseInt(document.getElementById("bgTolerance").value, 10) || 36;
-      const canvas = document.getElementById("bgCanvas");
-      const ctx = canvas.getContext("2d");
+      const tol = parseInt(document.getElementById('bgTolerance').value, 10) || 36;
+      const canvas = document.getElementById('bgCanvas');
+      const ctx = canvas.getContext('2d');
 
       const maxDim = 900;
       let w = bgLoadedImg.width;
@@ -1253,7 +1221,6 @@
 
       const baseData = ctx.getImageData(0, 0, w, h);
       bgOriginalSnapshot = new ImageData(new Uint8ClampedArray(baseData.data), w, h);
-
       const samples = sampleBorderColors(baseData.data, w, h);
       const data = baseData.data;
 
@@ -1261,14 +1228,12 @@
         const r = data[i];
         const g = data[i + 1];
         const b = data[i + 2];
-
         let minDist = Infinity;
         for (let s = 0; s < samples.length; s++) {
           const [sr, sg, sb] = samples[s];
           const d = Math.sqrt((r - sr) ** 2 + (g - sg) ** 2 + (b - sb) ** 2);
           if (d < minDist) minDist = d;
         }
-
         if (minDist <= tol) {
           data[i + 3] = 0;
         } else if (minDist <= tol * 1.35) {
@@ -1278,26 +1243,24 @@
       }
 
       ctx.putImageData(baseData, 0, 0);
-      const newName = await buildContentDerivedName("sem fundo", bgOriginalName, bgClickCount, bgDataUrl);
-      document.getElementById("bgFileName").value = newName;
-      setStatus("Fundo processado pelas bordas! Use Restaurar ou Apagar no quadro se houver detalhes.");
+      const newName = await buildContentDerivedName('sem fundo', bgOriginalName, bgClickCount, bgDataUrl);
+      document.getElementById('bgFileName').value = newName;
+      setStatus(`Fundo removido pelas bordas! Novo nome: ${newName}.png`);
     }
 
     function applyBrushAtEvent(e) {
-      const mode = document.getElementById("bgBrushMode").value;
-      if (mode === "none" || !bgOriginalSnapshot) return;
-
-      const canvas = document.getElementById("bgCanvas");
+      const mode = document.getElementById('bgBrushMode').value;
+      if (mode === 'none' || !bgOriginalSnapshot) return;
+      const canvas = document.getElementById('bgCanvas');
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-
       const clientX = e.touches ? e.touches[0].clientX : e.clientX;
       const clientY = e.touches ? e.touches[0].clientY : e.clientY;
       const cx = Math.round(((clientX - rect.left) / rect.width) * canvas.width);
       const cy = Math.round(((clientY - rect.top) / rect.height) * canvas.height);
-      const radius = parseInt(document.getElementById("bgBrushSize").value, 10) || 22;
+      const radius = parseInt(document.getElementById('bgBrushSize').value, 10) || 22;
 
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext('2d');
       const current = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const curData = current.data;
       const origData = bgOriginalSnapshot.data;
@@ -1314,26 +1277,25 @@
           const dy = y - cy;
           if (dx * dx + dy * dy <= r2) {
             const idx = (y * canvas.width + x) * 4;
-            if (mode === "restore") {
+            if (mode === 'restore') {
               curData[idx] = origData[idx];
               curData[idx + 1] = origData[idx + 1];
               curData[idx + 2] = origData[idx + 2];
               curData[idx + 3] = origData[idx + 3];
-            } else if (mode === "erase") {
+            } else if (mode === 'erase') {
               curData[idx + 3] = 0;
             }
           }
         }
       }
-
       ctx.putImageData(current, 0, 0);
     }
 
     function bindBgCanvasBrush() {
-      const canvas = document.getElementById("bgCanvas");
+      const canvas = document.getElementById('bgCanvas');
       if (!canvas) return;
       const start = (e) => {
-        if (document.getElementById("bgBrushMode").value === "none") return;
+        if (document.getElementById('bgBrushMode').value === 'none') return;
         if (e.cancelable) e.preventDefault();
         bgIsDrawing = true;
         applyBrushAtEvent(e);
@@ -1343,24 +1305,25 @@
         if (e.cancelable) e.preventDefault();
         applyBrushAtEvent(e);
       };
-      const end = () => {
-        bgIsDrawing = false;
-      };
-      canvas.addEventListener("mousedown", start);
-      canvas.addEventListener("mousemove", move);
-      window.addEventListener("mouseup", end);
-      canvas.addEventListener("touchstart", start, { passive: false });
-      canvas.addEventListener("touchmove", move, { passive: false });
-      window.addEventListener("touchend", end);
+      const end = () => { bgIsDrawing = false; };
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      window.addEventListener('touchend', end);
     }
 
-    function downloadBgRemovedImage() {
+    async function downloadBgRemovedImage() {
       const canvas = document.getElementById('bgCanvas');
       if (!bgLoadedImg || !canvas.width) {
         setStatus('Selecione uma imagem e remova o fundo antes de baixar.');
         return;
       }
-      const slug = sanitizeDescriptiveSlug(document.getElementById('bgFileName').value.trim(), 5, false) || `${bgOriginalName}-sem-fundo`;
+      bgClickCount += 1;
+      const typed = sanitizeDescriptiveSlug(document.getElementById('bgFileName').value.trim(), 5, false);
+      const slug = typed || await buildContentDerivedName('sem fundo', bgOriginalName, bgClickCount, bgDataUrl);
+      document.getElementById('bgFileName').value = slug;
       const fileName = `${slug}.png`;
       canvas.toBlob((blob) => {
         if (!blob) return;
@@ -1372,52 +1335,24 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 2000);
-        setStatus(`PNG sem fundo baixado como "${fileName}".`);
-      }, 'image/png');
-    }
-      const slug = sanitizeDescriptiveSlug(document.getElementById('bgFileName').value.trim(), 5, false) || `${bgOriginalName}-sem-fundo`;
-      const fileName = `${slug}.png`;
-      canvas.toBlob((blob) => {
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
-        setStatus(`PNG sem fundo baixado como "${fileName}".`);
+        setStatus(`PNG sem fundo salvo como "${fileName}".`);
       }, 'image/png');
     }
 
-    
-    async function downloadPromptAsTxt() {
-      const rawPrompt = document.getElementById("artPrompt").value.trim();
-      const styleSelect = document.getElementById("artStyle");
-      const styleMod = styleSelect.value;
-      const styleLabel = styleSelect.selectedIndex > 0 ? styleSelect.options[styleSelect.selectedIndex].text.replace(/^\d+\.\s*/, "") : "";
-      if (!rawPrompt) {
-        setStatus("Digite ou envie um prompt antes de baixar o .TXT.");
-        return;
-      }
-      const fullPrompt = styleMod ? rawPrompt + ", " + styleMod : rawPrompt;
-      let baseName = sanitizeDescriptiveSlug(document.getElementById("artFileName").value.trim(), 5, false);
-      if (!baseName) {
-        baseName = await generateSmartSlug(rawPrompt + " " + styleLabel, 4, "", ++clickCounter, "");
-        document.getElementById("artFileName").value = baseName;
-      }
-      const fileName = "prompt-" + baseName + ".txt";
-      const blob = new Blob([fullPrompt], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-      setStatus("Prompt salvo como \"" + fileName + "\".");
+    function initSelectors() {
+      const artSelect = document.getElementById('artStyle');
+      const promptSelect = document.getElementById('promptCategorySelect');
+      ART_STYLES.forEach((item, idx) => {
+        const opt1 = document.createElement('option');
+        opt1.value = item.mod;
+        opt1.textContent = item.label;
+        artSelect.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = String(idx);
+        opt2.textContent = item.label;
+        promptSelect.appendChild(opt2);
+      });
     }
 
     initSelectors();
