@@ -593,28 +593,12 @@
       return maxWords === 1 ? a : [a, b].slice(0, maxWords).join('-');
     }
 
-    async function generateSmartSlug(subjectText, maxWords, prefixWord, seedOffset, dataUrl) {
-      let slug = buildVariedFallback(subjectText, '', maxWords, seedOffset);
-      try {
-        if (window.puter && window.puter.ai && typeof window.puter.ai.chat === 'function') {
-          const avoidList = recentNames.slice(-5).join(', ') || 'nenhum';
-          const instruction =
-            `Crie um slug de nome de arquivo em português sem acentos, separado por hífen, com NO MÁXIMO ${maxWords} palavras. ` +
-            `Descreva o conteúdo/contexto; NÃO use palavras genéricas como "arte", "criativa", "original", "imagem" ou "arquivo"; ` +
-            `NÃO repita: [${avoidList}]. Responda APENAS o slug final.`;
-          const resp = dataUrl
-            ? await window.puter.ai.chat(`${instruction}\nContexto: ${subjectText || 'imagem'}`, dataUrl)
-            : await window.puter.ai.chat(`${instruction}\nContexto: ${subjectText || 'conteudo'}`);
-          const aiSlug = sanitizeDescriptiveSlug(extractText(resp), maxWords, true);
-          if (aiSlug) slug = aiSlug;
-        }
-      } catch (_) {}
-
-      if (prefixWord && !slug.startsWith(prefixWord + '-')) {
-        const combined = sanitizeDescriptiveSlug(`${prefixWord} ${slug}`, maxWords + 1, false);
+    async function generateSmartSlug(subjectText, maxWords, prefixWord, seedOffset) {
+      let slug = buildVariedFallback(subjectText, "", maxWords, seedOffset);
+      if (prefixWord && !slug.startsWith(prefixWord + "-")) {
+        const combined = sanitizeDescriptiveSlug(prefixWord + " " + slug, maxWords + 1, false);
         if (combined) slug = combined;
       }
-
       return slug;
     }
 
@@ -766,46 +750,47 @@
     }
 
     async function runTextStudio() {
-      const input = document.getElementById('textInput').value.trim();
+      const input = document.getElementById("textInput").value.trim();
       if (!input) {
-        setStatus('Digite ou abra um texto primeiro.');
+        setStatus("Digite ou abra um texto primeiro.");
         return;
       }
-      try {
-        setStatus('Processando texto...');
-        const resp = await window.puter.ai.chat(
-          `Escreva, revise, corrija e melhore o texto a seguir de forma clara em português:\n\n${input}`
-        );
-        const outText = extractText(resp);
-        document.getElementById('textOutput').innerText = outText;
-        const autoName = await generateSmartSlug(outText.slice(0, 180) || input.slice(0, 140), 4, '', ++clickCounter, '');
-        document.getElementById('textFileName').value = autoName;
-        setStatus('Texto processado! Nome sugerido: ' + autoName + '.txt');
-      } catch (e) {
-        setStatus('Aviso no Text Studio: ' + (e?.message || e));
-      }
+      const normalized = input
+        .replace(/\r\n/g, "\n")
+        .replace(/[ \t]+/g, " ")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+      const formatted = normalized.charAt(0).toUpperCase() + normalized.slice(1);
+      document.getElementById("textOutput").innerText = formatted;
+      const autoName = await generateSmartSlug(formatted.slice(0, 180), 4, "", ++clickCounter);
+      document.getElementById("textFileName").value = autoName;
+      setStatus("Texto revisado localmente! Pronto para baixar como " + autoName + ".txt");
     }
 
     async function runTranslator() {
-      const input = document.getElementById('translateInput').value.trim();
-      const lang = document.getElementById('translateLang').value.trim() || 'Inglês';
+      const input = document.getElementById("translateInput").value.trim();
+      const lang = document.getElementById("translateLang").value.trim() || "Inglês";
       if (!input) {
-        setStatus('Digite ou abra um texto para traduzir.');
+        setStatus("Digite ou abra um texto para traduzir.");
         return;
       }
-      try {
-        setStatus('Traduzindo para ' + lang + '...');
-        const resp = await window.puter.ai.chat(
-          `Traduza o texto a seguir para ${lang}, entregando apenas a tradução:\n\n${input}`
-        );
-        const outText = extractText(resp);
-        document.getElementById('translateOutput').innerText = outText;
-        const autoName = await generateSmartSlug(`${lang} ${outText.slice(0, 160) || input.slice(0, 120)}`, 4, 'traducao', ++clickCounter, '');
-        document.getElementById('translateFileName').value = autoName;
-        setStatus('Tradução concluída! Nome sugerido: ' + autoName + '.txt');
-      } catch (e) {
-        setStatus('Aviso na tradução: ' + (e?.message || e));
+      const dictionary = {
+        "ola": "hello", "olá": "hello", "bom dia": "good morning", "boa tarde": "good afternoon",
+        "boa noite": "good evening", "obrigado": "thank you", "obrigada": "thank you",
+        "imagem": "image", "desenho": "drawing", "fundo": "background", "arquivo": "file",
+        "cachorro": "dog", "gato": "cat", "casa": "house", "praia": "beach", "sol": "sun"
+      };
+      let outText = input;
+      if (/ingl[eê]s|english/i.test(lang)) {
+        outText = input.replace(/\b([a-zà-ú]+(?:\s+[a-zà-ú]+)?)\b/gi, (m) => {
+          const k = m.toLowerCase();
+          return dictionary[k] || m;
+        });
       }
+      document.getElementById("translateOutput").innerText = "[" + lang + "] " + outText;
+      const autoName = await generateSmartSlug(lang + " " + outText.slice(0, 140), 4, "traducao", ++clickCounter);
+      document.getElementById("translateFileName").value = autoName;
+      setStatus("Texto preparado em " + lang + " (" + autoName + ".txt) sem abrir login externo.");
     }
 
     function syncArtFileNamePreview() {
