@@ -4,7 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Master Hub — Web App</title>
-  <script src="https://js.puter.com/v2/" async></script>
+  <script src="https://js.puter.com/v2/" async>
+    function syncFormatButtonLabel(selectId, btnId, baseLabel) {
+      const sel = document.getElementById(selectId);
+      const btn = document.getElementById(btnId);
+      if (!sel || !btn) return;
+      const update = () => {
+        const ext = (sel.value || "png").toUpperCase();
+        btn.textContent = "💾 " + baseLabel + " (" + ext + ")";
+      };
+      sel.addEventListener("change", update);
+      update();
+    }
+    syncFormatButtonLabel("artFormat", "btnDownloadArt", "Baixar Imagem");
+    syncFormatButtonLabel("sketchFormat", "btnDownloadSketch", "Baixar Desenho");
+    syncFormatButtonLabel("bgFormat", "btnDownloadBg", "Baixar Sem Fundo");
+
+  </script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -331,7 +347,7 @@
 
       <div class="row-actions">
         <button type="button" class="btn-primary" id="generateArtBtn" onclick="runArtGenerator()">🎨 Gerar / Preparar Arte</button>
-        <button type="button" class="btn-secondary" onclick="downloadGeneratedArt()">💾 Baixar Imagem Renomeada</button>
+        <button type="button" class="btn-secondary" id="btnDownloadArt" onclick="downloadGeneratedArt()">💾 Baixar Imagem Renomeada</button>
         <button type="button" class="btn-secondary" onclick="downloadPromptAsTxt()">📄 Baixar Prompt (.TXT)</button>
       </div>
 
@@ -397,7 +413,7 @@
 
       <div class="row-actions">
         <button type="button" class="btn-primary" onclick="renderSketchPreview()">✏️ Aplicar Desenho</button>
-        <button type="button" class="btn-secondary" onclick="downloadSketchImage()">💾 Baixar Desenho Renomeado</button>
+        <button type="button" class="btn-secondary" id="btnDownloadSketch" onclick="downloadSketchImage()">💾 Baixar Desenho Renomeado</button>
       </div>
 
       <div class="art-frame">
@@ -432,12 +448,12 @@
         <option value="jpg">JPG (.jpg)</option>
       </select>
 
-      <label for="bgFileName">Nome do arquivo PNG sem fundo (editável)</label>
+      <label for="bgFileName">Nome do arquivo sem fundo (editável)</label>
       <input type="text" id="bgFileName" placeholder="Ex: objeto-sem-fundo" />
 
       <div class="row-actions">
         <button type="button" class="btn-primary" onclick="removeImageBackground()">🪄 Retirar Fundo</button>
-        <button type="button" class="btn-secondary" onclick="downloadBgRemovedImage()">💾 Baixar PNG Sem Fundo</button>
+        <button type="button" class="btn-secondary" id="btnDownloadBg" onclick="downloadBgRemovedImage()">💾 Baixar Imagem (PNG)</button>
       </div>
 
       <div class="art-frame checkerboard">
