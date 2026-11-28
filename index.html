@@ -20,6 +20,109 @@
     syncFormatButtonLabel("sketchFormat", "btnDownloadSketch", "Baixar Desenho");
     syncFormatButtonLabel("bgFormat", "btnDownloadBg", "Baixar Sem Fundo");
 
+  
+    let bgLayerImage = null;
+    let bgLayerDataUrl = "";
+
+    function drawBgImageLayer(ctx, w, h) {
+      if (!bgLayerImage) return false;
+      const fit = document.getElementById("bgPhotoFit")?.value || "cover";
+      const iw = bgLayerImage.naturalWidth || bgLayerImage.width || w;
+      const ih = bgLayerImage.naturalHeight || bgLayerImage.height || h;
+      const scale = fit === "contain"
+        ? Math.min(w / iw, h / ih)
+        : Math.max(w / iw, h / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const dx = (w - dw) / 2;
+      const dy = (h - dh) / 2;
+      ctx.drawImage(bgLayerImage, dx, dy, dw, dh);
+      return true;
+    }
+
+    const prevApplyBgFillPreview = typeof applyBgFillPreview === "function" ? applyBgFillPreview : null;
+    applyBgFillPreview = function() {
+      const canvas = document.getElementById("bgCanvas");
+      if (!canvas) return;
+      if (bgLayerImage && bgLayerDataUrl) {
+        const fit = document.getElementById("bgPhotoFit")?.value || "cover";
+        canvas.style.backgroundColor = getSelectedBgFillColor() || "#ffffff";
+        canvas.style.backgroundImage = "url(" + bgLayerDataUrl + ")";
+        canvas.style.backgroundSize = fit === "contain" ? "contain" : "cover";
+        canvas.style.backgroundPosition = "center";
+        canvas.style.backgroundRepeat = "no-repeat";
+        return;
+      }
+      canvas.style.backgroundSize = "16px 16px";
+      canvas.style.backgroundPosition = "0 0, 0 8px, 8px -8px, -8px 0";
+      canvas.style.backgroundRepeat = "repeat";
+      if (prevApplyBgFillPreview) prevApplyBgFillPreview();
+    };
+
+    buildComposedBgCanvas = function(sourceCanvas, forceOpaqueWhite) {
+      const fill = getSelectedBgFillColor() || (forceOpaqueWhite ? "#ffffff" : null);
+      if (!fill && !bgLayerImage) return sourceCanvas;
+      const out = document.createElement("canvas");
+      out.width = sourceCanvas.width;
+      out.height = sourceCanvas.height;
+      const ctx = out.getContext("2d");
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fillRect(0, 0, out.width, out.height);
+      }
+      if (bgLayerImage) {
+        drawBgImageLayer(ctx, out.width, out.height);
+      }
+      ctx.drawImage(sourceCanvas, 0, 0);
+      return out;
+    };
+
+    (function initBgPhotoLayerControls() {
+      const pickBtn = document.getElementById("btnPickBgPhoto");
+      const fileInp = document.getElementById("bgCustomPhoto");
+      const clearBtn = document.getElementById("btnClearBgPhoto");
+      const fitSel = document.getElementById("bgPhotoFit");
+
+      if (pickBtn && fileInp) {
+        pickBtn.addEventListener("click", () => fileInp.click());
+        fileInp.addEventListener("change", (ev) => {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const url = String(reader.result || "");
+            const img = new Image();
+            img.onload = () => {
+              bgLayerImage = img;
+              bgLayerDataUrl = url;
+              if (clearBtn) clearBtn.style.display = "inline-block";
+              pickBtn.textContent = "🖼️ Trocar Fundo (" + file.name.slice(0, 14) + ")";
+              applyBgFillPreview();
+              setStatus("Camada de fundo aplicada! Escolha PNG ou JPG e baixe.");
+            };
+            img.src = url;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      if (fitSel) {
+        fitSel.addEventListener("change", () => applyBgFillPreview());
+      }
+
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          bgLayerImage = null;
+          bgLayerDataUrl = "";
+          if (fileInp) fileInp.value = "";
+          if (pickBtn) pickBtn.textContent = "🖼️ Imagem de Fundo (Galeria)";
+          clearBtn.style.display = "none";
+          applyBgFillPreview();
+          setStatus("Camada de imagem de fundo removida.");
+        });
+      }
+    })();
+
   </script>
   <style>
     * { box-sizing: border-box; }
@@ -441,6 +544,17 @@
 
       <label for="bgBrushSize">Tamanho do pincel (<span id="bgBrushSizeVal">22</span>px)</label>
       <input type="range" id="bgBrushSize" min="6" max="60" value="22" oninput="onBgBrushSizeInput()" />
+
+      
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;">
+        <input type="file" id="bgCustomPhoto" accept="image/*" style="display:none;" />
+        <button type="button" id="btnPickBgPhoto" style="flex:1;min-width:170px;padding:9px 12px;border-radius:10px;border:1px solid #0284c7;background:#f0f9ff;color:#0284c7;font-weight:700;cursor:pointer;">🖼️ Imagem de Fundo (Galeria)</button>
+        <select id="bgPhotoFit" style="width:auto;min-width:130px;margin-bottom:0;">
+          <option value="cover" selected>Preencher (Cover)</option>
+          <option value="contain">Ajustar (Contain)</option>
+        </select>
+        <button type="button" id="btnClearBgPhoto" style="display:none;padding:9px 11px;border-radius:10px;border:1px solid #cbd5e1;background:#f1f5f9;color:#334155;font-weight:700;cursor:pointer;">✕</button>
+      </div>
 
       <label for="bgFormat">Formato sem fundo (PNG ou JPG)</label>
       <select id="bgFormat">
