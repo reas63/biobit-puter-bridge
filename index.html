@@ -868,7 +868,6 @@
     window.__bgStudioMode = "transparent";
     window.__bgStudioColor = "#ffffff";
     window.__bgStudioPhotoImg = null;
-    window.__bgStudioPhotoUrl = "";
     window.__bgCutoutLayer = null;
 
     window.captureCutoutLayerFromCanvas = function(srcCanvas) {
@@ -876,14 +875,8 @@
       const snap = document.createElement("canvas");
       snap.width = srcCanvas.width;
       snap.height = srcCanvas.height;
-      const sctx = snap.getContext("2d");
-      sctx.drawImage(srcCanvas, 0, 0);
+      snap.getContext("2d").drawImage(srcCanvas, 0, 0);
       window.__bgCutoutLayer = snap;
-    };
-
-    window.drawCheckerboardOnCtx = function(ctx, w, h) {
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, w, h);
     };
 
     window.drawPhotoLayerOnCtx = function(ctx, w, h) {
@@ -892,9 +885,7 @@
       const fit = document.getElementById("bgPhotoFit")?.value || "cover";
       const iw = img.naturalWidth || img.width || w;
       const ih = img.naturalHeight || img.height || h;
-      const scale = fit === "contain"
-        ? Math.min(w / iw, h / ih)
-        : Math.max(w / iw, h / ih);
+      const scale = fit === "contain" ? Math.min(w / iw, h / ih) : Math.max(w / iw, h / ih);
       const dw = iw * scale;
       const dh = ih * scale;
       ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
@@ -902,7 +893,10 @@
 
     window.renderLiveBgPreviewOnCanvas = function(notify) {
       const canvas = document.getElementById("bgCanvas");
-      if (!canvas || !canvas.width || !canvas.height) return;
+      if (!canvas) return;
+      canvas.style.backgroundImage = "none";
+      canvas.style.backgroundColor = "#ffffff";
+      if (!canvas.width || !canvas.height) return;
 
       if (!window.__bgCutoutLayer) {
         window.captureCutoutLayerFromCanvas(canvas);
@@ -915,14 +909,15 @@
 
       if (window.__bgStudioMode === "photo" && window.__bgStudioPhotoImg) {
         window.drawPhotoLayerOnCtx(ctx, w, h);
-        if (notify && typeof setStatus === "function") setStatus("Pré-visualização com imagem da galeria aplicada!");
+        if (notify && typeof setStatus === "function") setStatus("Pré-visualização com foto da galeria aplicada!");
       } else if (window.__bgStudioMode === "color") {
         ctx.fillStyle = window.__bgStudioColor || "#ffffff";
         ctx.fillRect(0, 0, w, h);
         if (notify && typeof setStatus === "function") setStatus("Pré-visualização com cor " + window.__bgStudioColor.toUpperCase() + " aplicada!");
       } else {
-        window.drawCheckerboardOnCtx(ctx, w, h);
-        if (notify && typeof setStatus === "function") setStatus("Pré-visualização sem fundo (transparente).");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        if (notify && typeof setStatus === "function") setStatus("Fundo limpo (transparente no PNG) selecionado.");
       }
 
       if (window.__bgCutoutLayer) {
@@ -947,19 +942,18 @@
 
     window.selectBgStudioColor = function(val, el) {
       window.__bgStudioPhotoImg = null;
-      window.__bgStudioPhotoUrl = "";
       const fileInp = document.getElementById("bgCustomPhoto");
       if (fileInp) fileInp.value = "";
       window.highlightBgStudioSelection(el);
       if (val === "transparent") {
         window.__bgStudioMode = "transparent";
-        if (typeof setStatus === "function") setStatus("Visualizando sem fundo (transparente).");
+        if (typeof setStatus === "function") setStatus("Fundo transparente (sem grade) selecionado.");
       } else {
         window.__bgStudioMode = "color";
         window.__bgStudioColor = val;
         const picker = document.getElementById("bgCustomColor");
         if (picker && val.startsWith("#")) picker.value = val;
-        if (typeof setStatus === "function") setStatus("Visualizando cor " + val.toUpperCase() + " no fundo.");
+        if (typeof setStatus === "function") setStatus("Cor aplicada na pré-visualização: " + val.toUpperCase());
       }
       window.renderLiveBgPreviewOnCanvas(false);
     };
@@ -973,11 +967,10 @@
         const img = new Image();
         img.onload = function() {
           window.__bgStudioPhotoImg = img;
-          window.__bgStudioPhotoUrl = dataUrl;
           window.__bgStudioMode = "photo";
           window.highlightBgStudioSelection(null);
           window.renderLiveBgPreviewOnCanvas(false);
-          if (typeof setStatus === "function") setStatus("Visualizando foto de fundo: " + file.name);
+          if (typeof setStatus === "function") setStatus("Foto da galeria aplicada na pré-visualização: " + file.name);
         };
         img.src = dataUrl;
       };
@@ -986,14 +979,13 @@
 
     window.clearBgStudioPhoto = function() {
       window.__bgStudioPhotoImg = null;
-      window.__bgStudioPhotoUrl = "";
       window.__bgStudioMode = "transparent";
       const fileInp = document.getElementById("bgCustomPhoto");
       if (fileInp) fileInp.value = "";
       const noneBtn = document.querySelector("#bgSwatchesRow button[data-bgcol='transparent']");
       window.highlightBgStudioSelection(noneBtn);
       window.renderLiveBgPreviewOnCanvas(false);
-      if (typeof setStatus === "function") setStatus("Foto de fundo removida.");
+      if (typeof setStatus === "function") setStatus("Foto removida. Fundo limpo restaurado.");
     };
 
     window.buildMergedBgOutputCanvas = function(sourceCanvas, isJpg) {
@@ -1024,6 +1016,9 @@
       return out;
     };
     /* BG_LAYER_ENGINE_END */
+
+
+    
 
 
     function getSelectedFormatInfo(selectId) {
