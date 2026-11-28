@@ -711,54 +711,55 @@
         <button type="button" class="btn-secondary" id="btnDownloadBg" onclick="downloadBgRemovedImage()">💾 Baixar Imagem (PNG)</button>
       </div>
 
-      <div class="art-frame checkerboard">
-        
-      <div id="bgLayerStudioBox" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:10px 0;">
-        <label for="bgBackdropType" style="font-weight:700;display:block;margin-bottom:6px;">Fundo da imagem (Sem fundo, Cor ou Galeria)</label>
-        <select id="bgBackdropType" style="width:100%;margin-bottom:8px;">
+      <div id="bgLayerStudioBox" style="display:block;width:100%;box-sizing:border-box;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin:8px 0 10px 0;">
+        <label for="bgBackdropType" style="font-size:13px;font-weight:700;display:block;margin-bottom:5px;color:#0f172a;">Fundo (Sem fundo, Cor ou Foto da Galeria)</label>
+        <select id="bgBackdropType" style="width:100%;box-sizing:border-box;padding:8px 10px;font-size:13px;margin-bottom:6px;">
           <option value="transparent" selected>Sem fundo (Transparente)</option>
           <option value="color">Trocar por uma Cor</option>
-          <option value="photo">Colocar Imagem da Galeria como Fundo</option>
+          <option value="photo">Colocar Imagem da Galeria</option>
         </select>
 
-        <div id="bgColorPanel" style="display:none;margin-bottom:6px;">
-          <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
-            <input type="color" id="bgCustomColor" value="#ffffff" style="width:54px;height:42px;padding:2px;border:1px solid #94a3b8;border-radius:10px;background:#ffffff;cursor:pointer;" />
-            <span id="bgColorHexLabel" style="font-size:13px;font-weight:700;color:#0f172a;">#FFFFFF</span>
+        <div id="bgColorPanel" style="display:none;margin-top:4px;">
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
+            <input type="color" id="bgCustomColor" value="#ffffff" style="width:44px;height:36px;padding:2px;border:1px solid #94a3b8;border-radius:8px;background:#ffffff;cursor:pointer;" />
+            <span id="bgColorHexLabel" style="font-size:12px;font-weight:700;color:#0f172a;">#FFFFFF</span>
           </div>
-          <div id="bgQuickSwatches" style="display:flex;flex-wrap:wrap;gap:6px;">
-            <button type="button" data-bgcol="#ffffff" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#ffffff;" title="Branco"></button>
-            <button type="button" data-bgcol="#000000" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#000000;" title="Preto"></button>
-            <button type="button" data-bgcol="#bae6fd" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#bae6fd;" title="Azul Claro"></button>
-            <button type="button" data-bgcol="#fde047" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#fde047;" title="Amarelo"></button>
-            <button type="button" data-bgcol="#bbf7d0" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#bbf7d0;" title="Verde Claro"></button>
-            <button type="button" data-bgcol="#fbcfe8" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#fbcfe8;" title="Rosa"></button>
-            <button type="button" data-bgcol="#e2e8f0" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#e2e8f0;" title="Cinza"></button>
-            <button type="button" data-bgcol="#2563eb" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#2563eb;" title="Azul"></button>
-            <button type="button" data-bgcol="#16a34a" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#16a34a;" title="Verde"></button>
-            <button type="button" data-bgcol="#dc2626" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#dc2626;" title="Vermelho"></button>
-            <button type="button" data-bgcol="#f97316" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#f97316;" title="Laranja"></button>
-            <button type="button" data-bgcol="#7c3aed" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#7c3aed;" title="Roxo"></button>
+          <div id="bgQuickSwatches" style="display:flex;flex-wrap:wrap;gap:5px;">
+            <button type="button" data-bgcol="#ffffff" style="width:26px;height:26px;padding:0;border-radius:6px;border:1px solid #64748b;background:#ffffff;" title="Branco"></button>
+            <button type="button" data-bgcol="#000000" style="width:26px;height:26px;padding:0;border-radius:6px;border:1px solid #64748b;background:#000000;" title="Preto"></button>
+            <button type="button" data-bgcol="#bae6fd" style="width:26px;height:26px;padding:0;border-radius:6px;border:1px solid #64748b;background:#bae6fd;" title="Azul Claro"></button>
+            <button type="button" data-bgcol="#fde047" style="width:26px;height:26px;padding:0;border-radius:6px;border:1px solid #64748b;background:#fde047;" title="Amarelo"></button>
+            <button type="button" data-bgcol="#bbf7d0" style="width:26px;height:26px;padding:0;border-radius:6px;border:1px solid #64748b;background:#bbf7d0;" title="Verde Claro"></button>
+            <button type="button" data-bgcol="#fbcfe8" style="width:26px;height:26px;padding:0;border-radius:6px;border:1px solid #64748b;background:#fbcfe8;" title="Rosa"></button>
+            <button type="button" data-bgcol="#e2e8f0" style="width:26px;height:26px;padding:0;border-radius:6px;border:1px solid #64748b;background:#e2e8f0;" title="Cinza"></button>
+            <button type="button" data-bgcol="#2563eb" style="width:26px;height:26px;padding:0;border-radius:6px;border:1px solid #64748b;background:#2563eb;" title="Azul"></button>
+            <button type="button" data-bgcol="#16a34a" style="width:26px;height:26px;padding:0;border-radius:6px;border:1px solid #64748b;background:#16a34a;" title="Verde"></button>
+            <button type="button" data-bgcol="#dc2626" style="width:26px;height:26px;padding:0;border-radius:6px;border:1px solid #64748b;background:#dc2626;" title="Vermelho"></button>
+            <button type="button" data-bgcol="#f97316" style="width:26px;height:26px;padding:0;border-radius:6px;border:1px solid #64748b;background:#f97316;" title="Laranja"></button>
+            <button type="button" data-bgcol="#7c3aed" style="width:26px;height:26px;padding:0;border-radius:6px;border:1px solid #64748b;background:#7c3aed;" title="Roxo"></button>
           </div>
         </div>
 
-        <div id="bgPhotoPanel" style="display:none;">
-          <div style="position:relative;display:block;width:100%;margin-bottom:8px;">
-            <div id="bgPhotoBtnVisual" style="width:100%;text-align:center;padding:11px 12px;border-radius:10px;border:1px solid #0284c7;background:#f0f9ff;color:#0284c7;font-weight:700;font-size:14px;">
-              🖼️ Tocar para Escolher Imagem da Galeria
+        <div id="bgPhotoPanel" style="display:none;margin-top:4px;">
+          <div style="position:relative;display:block;width:100%;margin-bottom:6px;">
+            <div id="bgPhotoBtnVisual" style="width:100%;box-sizing:border-box;text-align:center;padding:9px 10px;border-radius:8px;border:1px solid #0284c7;background:#f0f9ff;color:#0284c7;font-weight:700;font-size:13px;">
+              🖼️ Escolher Imagem da Galeria
             </div>
             <input type="file" id="bgCustomPhoto" accept="image/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;" />
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
-            <select id="bgPhotoFit" style="flex:1;margin-bottom:0;">
-              <option value="cover" selected>Preencher tela (Cover)</option>
+            <select id="bgPhotoFit" style="flex:1;padding:7px 8px;font-size:12px;margin-bottom:0;">
+              <option value="cover" selected>Preencher (Cover)</option>
               <option value="contain">Ajustar inteira (Contain)</option>
             </select>
-            <button type="button" id="btnClearBgPhoto" style="padding:9px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-weight:700;">Limpar Foto</button>
+            <button type="button" id="btnClearBgPhoto" style="padding:7px 10px;font-size:12px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-weight:700;">Limpar</button>
           </div>
         </div>
       </div>
       <!-- /bgLayerStudioBox -->
+      <div class="art-frame checkerboard">
+        
+      
 
       <canvas id="bgCanvas"></canvas>
       </div>
