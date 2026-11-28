@@ -864,6 +864,177 @@
 
   <script>
 
+    /* BG_LAYER_ENGINE_START */
+    window.__bgStudioMode = "transparent";
+    window.__bgStudioColor = "#ffffff";
+    window.__bgStudioPhotoImg = null;
+    window.__bgStudioPhotoUrl = "";
+    window.__bgCutoutLayer = null;
+
+    window.captureCutoutLayerFromCanvas = function(srcCanvas) {
+      if (!srcCanvas || !srcCanvas.width || !srcCanvas.height) return;
+      const snap = document.createElement("canvas");
+      snap.width = srcCanvas.width;
+      snap.height = srcCanvas.height;
+      const sctx = snap.getContext("2d");
+      sctx.drawImage(srcCanvas, 0, 0);
+      window.__bgCutoutLayer = snap;
+    };
+
+    window.drawCheckerboardOnCtx = function(ctx, w, h) {
+      const size = 14;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#e2e8f0";
+      for (let y = 0; y < h; y += size) {
+        for (let x = 0; x < w; x += size) {
+          if (((x / size) + (y / size)) % 2 === 0) {
+            ctx.fillRect(x, y, size, size);
+          }
+        }
+      }
+    };
+
+    window.drawPhotoLayerOnCtx = function(ctx, w, h) {
+      const img = window.__bgStudioPhotoImg;
+      if (!img) return;
+      const fit = document.getElementById("bgPhotoFit")?.value || "cover";
+      const iw = img.naturalWidth || img.width || w;
+      const ih = img.naturalHeight || img.height || h;
+      const scale = fit === "contain"
+        ? Math.min(w / iw, h / ih)
+        : Math.max(w / iw, h / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    };
+
+    window.renderLiveBgPreviewOnCanvas = function(notify) {
+      const canvas = document.getElementById("bgCanvas");
+      if (!canvas || !canvas.width || !canvas.height) return;
+
+      if (!window.__bgCutoutLayer) {
+        window.captureCutoutLayerFromCanvas(canvas);
+      }
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, w, h);
+
+      if (window.__bgStudioMode === "photo" && window.__bgStudioPhotoImg) {
+        window.drawPhotoLayerOnCtx(ctx, w, h);
+        if (notify && typeof setStatus === "function") setStatus("Pré-visualização com imagem da galeria aplicada!");
+      } else if (window.__bgStudioMode === "color") {
+        ctx.fillStyle = window.__bgStudioColor || "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        if (notify && typeof setStatus === "function") setStatus("Pré-visualização com cor " + window.__bgStudioColor.toUpperCase() + " aplicada!");
+      } else {
+        window.drawCheckerboardOnCtx(ctx, w, h);
+        if (notify && typeof setStatus === "function") setStatus("Pré-visualização sem fundo (transparente).");
+      }
+
+      if (window.__bgCutoutLayer) {
+        ctx.drawImage(window.__bgCutoutLayer, 0, 0, w, h);
+      }
+    };
+
+    window.paintBgCanvasPreview = window.renderLiveBgPreviewOnCanvas;
+
+    window.highlightBgStudioSelection = function(activeEl) {
+      const row = document.getElementById("bgSwatchesRow");
+      if (!row) return;
+      row.querySelectorAll("button[data-bgcol]").forEach((b) => {
+        b.style.border = "1px solid #64748b";
+        b.style.transform = "scale(1)";
+      });
+      if (activeEl && activeEl.tagName === "BUTTON") {
+        activeEl.style.border = "3px solid #0284c7";
+        activeEl.style.transform = "scale(1.08)";
+      }
+    };
+
+    window.selectBgStudioColor = function(val, el) {
+      window.__bgStudioPhotoImg = null;
+      window.__bgStudioPhotoUrl = "";
+      const fileInp = document.getElementById("bgCustomPhoto");
+      if (fileInp) fileInp.value = "";
+      window.highlightBgStudioSelection(el);
+      if (val === "transparent") {
+        window.__bgStudioMode = "transparent";
+        if (typeof setStatus === "function") setStatus("Visualizando sem fundo (transparente).");
+      } else {
+        window.__bgStudioMode = "color";
+        window.__bgStudioColor = val;
+        const picker = document.getElementById("bgCustomColor");
+        if (picker && val.startsWith("#")) picker.value = val;
+        if (typeof setStatus === "function") setStatus("Visualizando cor " + val.toUpperCase() + " no fundo.");
+      }
+      window.renderLiveBgPreviewOnCanvas(false);
+    };
+
+    window.handleBgStudioPhotoUpload = function(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function() {
+        const dataUrl = String(reader.result || "");
+        const img = new Image();
+        img.onload = function() {
+          window.__bgStudioPhotoImg = img;
+          window.__bgStudioPhotoUrl = dataUrl;
+          window.__bgStudioMode = "photo";
+          window.highlightBgStudioSelection(null);
+          window.renderLiveBgPreviewOnCanvas(false);
+          if (typeof setStatus === "function") setStatus("Visualizando foto de fundo: " + file.name);
+        };
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.clearBgStudioPhoto = function() {
+      window.__bgStudioPhotoImg = null;
+      window.__bgStudioPhotoUrl = "";
+      window.__bgStudioMode = "transparent";
+      const fileInp = document.getElementById("bgCustomPhoto");
+      if (fileInp) fileInp.value = "";
+      const noneBtn = document.querySelector("#bgSwatchesRow button[data-bgcol='transparent']");
+      window.highlightBgStudioSelection(noneBtn);
+      window.renderLiveBgPreviewOnCanvas(false);
+      if (typeof setStatus === "function") setStatus("Foto de fundo removida.");
+    };
+
+    window.buildMergedBgOutputCanvas = function(sourceCanvas, isJpg) {
+      const cutout = window.__bgCutoutLayer || sourceCanvas;
+      const w = cutout.width || sourceCanvas.width;
+      const h = cutout.height || sourceCanvas.height;
+      const out = document.createElement("canvas");
+      out.width = w;
+      out.height = h;
+      const ctx = out.getContext("2d");
+
+      const mode = window.__bgStudioMode || "transparent";
+      if (mode === "color") {
+        ctx.fillStyle = window.__bgStudioColor || "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+      } else if (mode === "photo" && window.__bgStudioPhotoImg) {
+        if (isJpg) {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+        }
+        window.drawPhotoLayerOnCtx(ctx, w, h);
+      } else if (isJpg) {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      ctx.drawImage(cutout, 0, 0, w, h);
+      return out;
+    };
+    /* BG_LAYER_ENGINE_END */
+
+
     function getSelectedFormatInfo(selectId) {
       const val = (document.getElementById(selectId)?.value || "png").toLowerCase();
       if (val === "jpg" || val === "jpeg") return { ext: "jpg", mime: "image/jpeg" };
@@ -1731,7 +1902,8 @@
       }
 
       ctx.putImageData(baseData, 0, 0);
-      const newName = await buildContentDerivedName('sem fundo', bgOriginalName, bgClickCount, bgDataUrl);
+      if (typeof window.captureCutoutLayerFromCanvas === 'function' && typeof canvas !== 'undefined' && canvas && canvas.id === 'bgCanvas') { window.captureCutoutLayerFromCanvas(canvas); if (window.__bgStudioMode !== 'transparent') window.renderLiveBgPreviewOnCanvas(false); }
+const newName = await buildContentDerivedName('sem fundo', bgOriginalName, bgClickCount, bgDataUrl);
       document.getElementById('bgFileName').value = newName;
       setStatus(`Fundo removido pelas bordas! Novo nome: ${newName}.png`);
     }
@@ -1777,7 +1949,8 @@
         }
       }
       ctx.putImageData(current, 0, 0);
-    }
+    if (typeof window.captureCutoutLayerFromCanvas === 'function' && typeof canvas !== 'undefined' && canvas && canvas.id === 'bgCanvas') { window.captureCutoutLayerFromCanvas(canvas); if (window.__bgStudioMode !== 'transparent') window.renderLiveBgPreviewOnCanvas(false); }
+}
 
     function bindBgCanvasBrush() {
       const canvas = document.getElementById('bgCanvas');
