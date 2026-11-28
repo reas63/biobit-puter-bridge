@@ -123,6 +123,147 @@
       }
     })();
 
+  
+    let bgLayerImage = null;
+    let bgLayerDataUrl = "";
+
+    function getActiveBgMode() {
+      return document.getElementById("bgBackdropType")?.value || "transparent";
+    }
+
+    function getActiveBgColor() {
+      return document.getElementById("bgCustomColor")?.value || "#ffffff";
+    }
+
+    function updateBgPanelsVisibility() {
+      const mode = getActiveBgMode();
+      const cPanel = document.getElementById("bgColorPanel");
+      const pPanel = document.getElementById("bgPhotoPanel");
+      if (cPanel) cPanel.style.display = mode === "color" ? "block" : "none";
+      if (pPanel) pPanel.style.display = mode === "photo" ? "block" : "none";
+      refreshBgCanvasBackdrop();
+    }
+
+    function refreshBgCanvasBackdrop() {
+      const canvas = document.getElementById("bgCanvas");
+      if (!canvas) return;
+      const mode = getActiveBgMode();
+      if (mode === "photo" && bgLayerImage && bgLayerDataUrl) {
+        const fit = document.getElementById("bgPhotoFit")?.value || "cover";
+        canvas.style.backgroundColor = "#ffffff";
+        canvas.style.backgroundImage = "url(" + bgLayerDataUrl + ")";
+        canvas.style.backgroundSize = fit === "contain" ? "contain" : "cover";
+        canvas.style.backgroundPosition = "center";
+        canvas.style.backgroundRepeat = "no-repeat";
+        return;
+      }
+      if (mode === "color") {
+        canvas.style.backgroundImage = "none";
+        canvas.style.backgroundColor = getActiveBgColor();
+        return;
+      }
+      canvas.style.backgroundColor = "#ffffff";
+      canvas.style.backgroundSize = "16px 16px";
+      canvas.style.backgroundPosition = "0 0, 0 8px, 8px -8px, -8px 0";
+      canvas.style.backgroundRepeat = "repeat";
+      canvas.style.backgroundImage = "linear-gradient(45deg, #e2e8f0 25%, transparent 25%), linear-gradient(-45deg, #e2e8f0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e2e8f0 75%), linear-gradient(-45deg, transparent 75%, #e2e8f0 75%)";
+    }
+
+    function composeFinalBgCanvas(sourceCanvas, forceOpaqueWhite) {
+      const mode = getActiveBgMode();
+      const needsBg = mode === "color" || (mode === "photo" && bgLayerImage) || forceOpaqueWhite;
+      if (!needsBg) return sourceCanvas;
+      const out = document.createElement("canvas");
+      out.width = sourceCanvas.width;
+      out.height = sourceCanvas.height;
+      const ctx = out.getContext("2d");
+      if (mode === "color") {
+        ctx.fillStyle = getActiveBgColor();
+        ctx.fillRect(0, 0, out.width, out.height);
+      } else if (forceOpaqueWhite) {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, out.width, out.height);
+      }
+      if (mode === "photo" && bgLayerImage) {
+        const fit = document.getElementById("bgPhotoFit")?.value || "cover";
+        const iw = bgLayerImage.naturalWidth || bgLayerImage.width || out.width;
+        const ih = bgLayerImage.naturalHeight || bgLayerImage.height || out.height;
+        const scale = fit === "contain"
+          ? Math.min(out.width / iw, out.height / ih)
+          : Math.max(out.width / iw, out.height / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        ctx.drawImage(bgLayerImage, (out.width - dw) / 2, (out.height - dh) / 2, dw, dh);
+      }
+      ctx.drawImage(sourceCanvas, 0, 0);
+      return out;
+    }
+
+    (function wireBgStudioBox() {
+      const typeSel = document.getElementById("bgBackdropType");
+      const colorInp = document.getElementById("bgCustomColor");
+      const hexLbl = document.getElementById("bgColorHexLabel");
+      const swatches = document.getElementById("bgQuickSwatches");
+      const fileInp = document.getElementById("bgCustomPhoto");
+      const visualBtn = document.getElementById("bgPhotoBtnVisual");
+      const fitSel = document.getElementById("bgPhotoFit");
+      const clearBtn = document.getElementById("btnClearBgPhoto");
+
+      if (typeSel) typeSel.addEventListener("change", updateBgPanelsVisibility);
+
+      if (colorInp) {
+        colorInp.addEventListener("input", () => {
+          if (hexLbl) hexLbl.textContent = colorInp.value.toUpperCase();
+          refreshBgCanvasBackdrop();
+        });
+      }
+
+      if (swatches) {
+        swatches.querySelectorAll("button[data-bgcol]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const c = btn.getAttribute("data-bgcol") || "#ffffff";
+            if (colorInp) colorInp.value = c;
+            if (hexLbl) hexLbl.textContent = c.toUpperCase();
+            refreshBgCanvasBackdrop();
+          });
+        });
+      }
+
+      if (fileInp) {
+        fileInp.addEventListener("change", (ev) => {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const url = String(reader.result || "");
+            const img = new Image();
+            img.onload = () => {
+              bgLayerImage = img;
+              bgLayerDataUrl = url;
+              if (visualBtn) visualBtn.textContent = "🖼️ Fundo: " + file.name.slice(0, 18);
+              refreshBgCanvasBackdrop();
+              setStatus("Imagem da galeria aplicada como fundo!");
+            };
+            img.src = url;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      if (fitSel) fitSel.addEventListener("change", refreshBgCanvasBackdrop);
+
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          bgLayerImage = null;
+          bgLayerDataUrl = "";
+          if (fileInp) fileInp.value = "";
+          if (visualBtn) visualBtn.textContent = "🖼️ Tocar para Escolher Imagem da Galeria";
+          refreshBgCanvasBackdrop();
+          setStatus("Foto de fundo removida.");
+        });
+      }
+    })();
+
   </script>
   <style>
     * { box-sizing: border-box; }
@@ -571,7 +712,55 @@
       </div>
 
       <div class="art-frame checkerboard">
-        <canvas id="bgCanvas"></canvas>
+        
+      <div id="bgLayerStudioBox" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:10px 0;">
+        <label for="bgBackdropType" style="font-weight:700;display:block;margin-bottom:6px;">Fundo da imagem (Sem fundo, Cor ou Galeria)</label>
+        <select id="bgBackdropType" style="width:100%;margin-bottom:8px;">
+          <option value="transparent" selected>Sem fundo (Transparente)</option>
+          <option value="color">Trocar por uma Cor</option>
+          <option value="photo">Colocar Imagem da Galeria como Fundo</option>
+        </select>
+
+        <div id="bgColorPanel" style="display:none;margin-bottom:6px;">
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+            <input type="color" id="bgCustomColor" value="#ffffff" style="width:54px;height:42px;padding:2px;border:1px solid #94a3b8;border-radius:10px;background:#ffffff;cursor:pointer;" />
+            <span id="bgColorHexLabel" style="font-size:13px;font-weight:700;color:#0f172a;">#FFFFFF</span>
+          </div>
+          <div id="bgQuickSwatches" style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" data-bgcol="#ffffff" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#ffffff;" title="Branco"></button>
+            <button type="button" data-bgcol="#000000" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#000000;" title="Preto"></button>
+            <button type="button" data-bgcol="#bae6fd" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#bae6fd;" title="Azul Claro"></button>
+            <button type="button" data-bgcol="#fde047" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#fde047;" title="Amarelo"></button>
+            <button type="button" data-bgcol="#bbf7d0" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#bbf7d0;" title="Verde Claro"></button>
+            <button type="button" data-bgcol="#fbcfe8" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#fbcfe8;" title="Rosa"></button>
+            <button type="button" data-bgcol="#e2e8f0" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#e2e8f0;" title="Cinza"></button>
+            <button type="button" data-bgcol="#2563eb" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#2563eb;" title="Azul"></button>
+            <button type="button" data-bgcol="#16a34a" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#16a34a;" title="Verde"></button>
+            <button type="button" data-bgcol="#dc2626" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#dc2626;" title="Vermelho"></button>
+            <button type="button" data-bgcol="#f97316" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#f97316;" title="Laranja"></button>
+            <button type="button" data-bgcol="#7c3aed" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #64748b;background:#7c3aed;" title="Roxo"></button>
+          </div>
+        </div>
+
+        <div id="bgPhotoPanel" style="display:none;">
+          <div style="position:relative;display:block;width:100%;margin-bottom:8px;">
+            <div id="bgPhotoBtnVisual" style="width:100%;text-align:center;padding:11px 12px;border-radius:10px;border:1px solid #0284c7;background:#f0f9ff;color:#0284c7;font-weight:700;font-size:14px;">
+              🖼️ Tocar para Escolher Imagem da Galeria
+            </div>
+            <input type="file" id="bgCustomPhoto" accept="image/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;" />
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <select id="bgPhotoFit" style="flex:1;margin-bottom:0;">
+              <option value="cover" selected>Preencher tela (Cover)</option>
+              <option value="contain">Ajustar inteira (Contain)</option>
+            </select>
+            <button type="button" id="btnClearBgPhoto" style="padding:9px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-weight:700;">Limpar Foto</button>
+          </div>
+        </div>
+      </div>
+      <!-- /bgLayerStudioBox -->
+
+      <canvas id="bgCanvas"></canvas>
       </div>
     </div>
   </div>
@@ -1527,11 +1716,12 @@
       const base = sanitizeDescriptiveSlug(rawName, 5, false) || ("sem-fundo-" + Date.now().toString(36));
       const fileName = base + "." + ext;
       try {
-        const blob = await exportCanvasBlob(canvas, ext);
+        const finalCanvas = composeFinalBgCanvas(canvas, ext === "jpg");
+        const blob = await exportCanvasBlob(finalCanvas, ext);
         await saveFileUniversal(blob, fileName, mime);
-        setStatus("Imagem baixada como " + fileName);
+        setStatus("Imagem salva como " + fileName);
       } catch (e) {
-        setStatus("Erro ao baixar imagem sem fundo: " + (e?.message || e));
+        setStatus("Erro ao salvar imagem: " + (e?.message || e));
       }
     }
 
