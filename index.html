@@ -817,7 +817,7 @@
 
       <div class="row-actions">
         <button type="button" class="btn-primary" onclick="removeImageBackground()">🪄 Retirar Fundo</button>
-        <button type="button" class="btn-secondary" id="btnDownloadBg" onclick="downloadBgRemovedImage()">💾 Baixar Imagem (PNG)</button>
+        <button type="button" class="btn-secondary" id="btnDownloadBg" onclick="window.triggerBgFinalDownload()">💾 Baixar Imagem (PNG)</button>
       </div>
 
       
@@ -1011,6 +1011,61 @@
     };
 
     setTimeout(() => window.renderLiveBgPreviewOnCanvas(false), 120);
+    
+    window.triggerBgFinalDownload = async function() {
+      try {
+        const canvas = document.getElementById("bgCanvas");
+        if (!canvas || !canvas.width || !canvas.height) {
+          if (typeof setStatus === "function") setStatus("Selecione uma imagem e clique em Retirar Fundo primeiro.");
+          return;
+        }
+
+        const fmtVal = (document.getElementById("bgFormat")?.value || "png").toLowerCase();
+        const isJpg = fmtVal === "jpg" || fmtVal === "jpeg";
+        const ext = isJpg ? "jpg" : "png";
+        const mime = isJpg ? "image/jpeg" : "image/png";
+
+        const rawInput = (document.getElementById("bgFileName")?.value || "").trim().replace(/\.(png|jpe?g)$/i, "");
+        const cleanBase = rawInput
+          ? rawInput.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9-_]+/g, "-").replace(/^-+|-+$/g, "")
+          : ("imagem-editada-" + Date.now().toString(36));
+        const fileName = (cleanBase || "imagem-editada") + "." + ext;
+
+        if (typeof setStatus === "function") setStatus("Preparando " + fileName + "...");
+
+        const finalCanvas = typeof window.buildMergedBgOutputCanvas === "function"
+          ? window.buildMergedBgOutputCanvas(canvas, isJpg)
+          : canvas;
+
+        const dataUrl = finalCanvas.toDataURL(mime, isJpg ? 0.92 : undefined);
+
+        // Envia direto para o app Android (salva na Galeria automaticamente)
+        if (window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === "function") {
+          window.ReactNativeWebView.postMessage(JSON.stringify({
+            type: "download_file",
+            fileName: fileName,
+            mimeType: mime,
+            dataUrl: dataUrl
+          }));
+          if (typeof setStatus === "function") setStatus("Enviado para salvar na Galeria: " + fileName);
+          return;
+        }
+
+        // Fallback para navegador web
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = fileName;
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { if (a.parentNode) a.parentNode.removeChild(a); }, 3000);
+        if (typeof setStatus === "function") setStatus("Download iniciado: " + fileName);
+      } catch (err) {
+        if (typeof setStatus === "function") setStatus("Erro ao baixar imagem editada: " + (err?.message || err));
+      }
+    };
+    window.downloadBgRemovedImage = window.triggerBgFinalDownload;
+
     /* BG_LAYER_ENGINE_END */
 
 
