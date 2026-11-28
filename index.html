@@ -581,7 +581,7 @@
   </style>
 </head>
 <body>
-  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 4.1 • Sem Popup Puter + Visão Local Direta</span></div>
+  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 4.2 • Download Universal (Textos, Imagens Renomeadas, Desenhos e Artes)</span></div>
   <div class="wrap">
     <div class="topbar">
       <div class="brand">🚀 AI Master Hub</div>
@@ -863,6 +863,108 @@
   </div>
 
   <script>
+
+    /* UNIVERSAL_WEBVIEW_DOWNLOAD_START */
+    window.__blobUrlRegistry = window.__blobUrlRegistry || new Map();
+
+    (function patchCreateObjectUrl() {
+      const origCreate = URL.createObjectURL.bind(URL);
+      URL.createObjectURL = function(obj) {
+        const u = origCreate(obj);
+        if (obj instanceof Blob) {
+          window.__blobUrlRegistry.set(u, obj);
+        }
+        return u;
+      };
+    })();
+
+    window.blobToDataUrlAsync = function(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Falha ao ler arquivo para download."));
+        reader.readAsDataURL(blob);
+      });
+    };
+
+    window.dispatchToAndroidOrBrowser = async function(input, fileName, mimeType) {
+      const safeName = String(fileName || ("arquivo-" + Date.now())).trim();
+      let mime = mimeType || "";
+      let dataUrl = "";
+
+      if (input instanceof Blob) {
+        mime = mime || input.type || (safeName.endsWith(".txt") ? "text/plain;charset=utf-8" : "image/png");
+        dataUrl = await window.blobToDataUrlAsync(input);
+      } else if (typeof input === "string") {
+        if (input.startsWith("data:")) {
+          dataUrl = input;
+          if (!mime) {
+            const m = input.match(/^data:([^;]+);/);
+            mime = m ? m[1] : "application/octet-stream";
+          }
+        } else if (input.startsWith("blob:") && window.__blobUrlRegistry.has(input)) {
+          const b = window.__blobUrlRegistry.get(input);
+          mime = mime || b.type || "application/octet-stream";
+          dataUrl = await window.blobToDataUrlAsync(b);
+        } else if (input.startsWith("http")) {
+          const resp = await fetch(input);
+          const b = await resp.blob();
+          mime = mime || b.type || "image/png";
+          dataUrl = await window.blobToDataUrlAsync(b);
+        }
+      }
+
+      if (!dataUrl) {
+        throw new Error("Conteúdo vazio para salvar.");
+      }
+
+      if (window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === "function") {
+        window.ReactNativeWebView.postMessage(JSON.stringify({
+          type: "download_file",
+          fileName: safeName,
+          mimeType: mime,
+          dataUrl: dataUrl
+        }));
+        if (typeof setStatus === "function") {
+          setStatus("Salvando no celular: " + safeName);
+        }
+        return true;
+      }
+
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = safeName;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { if (a.parentNode) a.parentNode.removeChild(a); }, 3000);
+      if (typeof setStatus === "function") {
+        setStatus("Download iniciado: " + safeName);
+      }
+      return true;
+    };
+
+    // Sobrescreve saveFileUniversal globalmente para que todas as abas (Renamer, Text Studio, Tradutor, Desenho, Art Studio) usem a ponte
+    window.saveFileUniversal = async function(blobOrData, fileName, mimeType) {
+      return await window.dispatchToAndroidOrBrowser(blobOrData, fileName, mimeType);
+    };
+
+    // Intercepta qualquer clique em <a download="..."> gerado dinamicamente pelas funções antigas
+    document.addEventListener("click", function(ev) {
+      const anchor = ev.target && ev.target.closest ? ev.target.closest("a[download]") : null;
+      if (!anchor) return;
+      const href = anchor.getAttribute("href") || anchor.href || "";
+      const dlName = anchor.getAttribute("download") || ("arquivo-" + Date.now());
+      if (href.startsWith("blob:") || href.startsWith("data:")) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        window.dispatchToAndroidOrBrowser(href, dlName, "").catch((err) => {
+          if (typeof setStatus === "function") setStatus("Erro ao salvar: " + (err?.message || err));
+        });
+      }
+    }, true);
+    /* UNIVERSAL_WEBVIEW_DOWNLOAD_END */
+
 
     /* NO_POPUP_AI_START */
     (function blockPuterSignInPopup() {
@@ -1218,7 +1320,7 @@
       });
     }
 
-    function saveFileUniversal(blobOrDataUrl, fileName, mimeType) {
+    function _legacySaveFileUniversal(blobOrDataUrl, fileName, mimeType) {
       return new Promise((resolve, reject) => {
         const sendToApp = (dataUrl) => {
           if (window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === "function") {
