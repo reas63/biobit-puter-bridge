@@ -581,7 +581,7 @@
   </style>
 </head>
 <body>
-  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 4.0 • 100% Puter (Modelos Econômicos + Visão Real)</span></div>
+  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 4.1 • Sem Popup Puter + Visão Local Direta</span></div>
   <div class="wrap">
     <div class="topbar">
       <div class="brand">🚀 AI Master Hub</div>
@@ -864,165 +864,115 @@
 
   <script>
 
-    /* PUTER_ECO_SUITE_START */
-    window.__puterLastImageDataUrl = "";
-
-    // Redimensiona a imagem para no máximo 512px antes de enviar ao Puter (economiza créditos e acelera a análise)
-    window.shrinkImageForEcoVision = function(dataUrl, maxSide) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          const limit = maxSide || 512;
-          const iw = img.naturalWidth || img.width || limit;
-          const ih = img.naturalHeight || img.height || limit;
-          const scale = Math.min(1, limit / Math.max(iw, ih));
-          const c = document.createElement("canvas");
-          c.width = Math.max(1, Math.round(iw * scale));
-          c.height = Math.max(1, Math.round(ih * scale));
-          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          resolve(c.toDataURL("image/jpeg", 0.78));
-        };
-        img.onerror = () => resolve(dataUrl);
-        img.src = dataUrl;
-      });
-    };
-
-    // Chama puter.ai.chat priorizando modelos econômicos e rápidos
-    window.callPuterEconomical = async function(promptOrMessages, imageUrl) {
-      if (typeof puter === "undefined" || !puter.ai || typeof puter.ai.chat !== "function") {
-        throw new Error("SDK do Puter ainda não carregado.");
-      }
-      const ecoModels = ["gpt-4o-mini", "gemini-2.5-flash", "claude-3-5-haiku", undefined];
-      let lastErr = null;
-      for (const model of ecoModels) {
-        try {
-          const opts = model ? { model } : {};
-          const res = imageUrl
-            ? await puter.ai.chat(promptOrMessages, imageUrl, opts)
-            : await puter.ai.chat(promptOrMessages, opts);
-          const text = typeof res === "string"
-            ? res
-            : (res?.message?.content || res?.text || String(res || ""));
-          if (text && text.trim()) return text.trim();
-        } catch (err) {
-          lastErr = err;
+    /* NO_POPUP_AI_START */
+    (function blockPuterSignInPopup() {
+      const origOpen = window.open;
+      window.open = function(url, target, features) {
+        const u = String(url || "");
+        if (u.includes("puter.com/action/sign-in") || u.includes("request_auth=true")) {
+          if (typeof setStatus === "function") {
+            setStatus("Login externo do Puter bloqueado para evitar tela em branco. Usando modo direto.");
+          }
+          return null;
         }
+        return origOpen ? origOpen.apply(window, arguments) : null;
+      };
+    })();
+
+    window.__aiPipelines = window.__aiPipelines || {};
+    window.__lastImageDataUrl = "";
+
+    window.getLocalAiPipeline = async function(task, modelId, statusMsg) {
+      const key = task + "::" + modelId;
+      if (!window.__aiPipelines[key]) {
+        window.__aiPipelines[key] = (async () => {
+          if (typeof setStatus === "function" && statusMsg) setStatus(statusMsg);
+          const mod = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0");
+          if (mod.env) {
+            mod.env.allowLocalModels = false;
+            mod.env.useBrowserCache = true;
+          }
+          return await mod.pipeline(task, modelId);
+        })();
       }
-      throw lastErr || new Error("Não foi possível obter resposta do Puter.");
+      return window.__aiPipelines[key];
     };
 
-    window.cleanPuterSlug = function(rawText) {
-      return String(rawText || "")
+    window.enCaptionToPtSlug = function(enText) {
+      const dict = {
+        "a": "", "an": "", "the": "", "of": "", "in": "", "on": "", "at": "", "with": "", "and": "", "is": "", "are": "",
+        "man": "homem", "men": "homens", "woman": "mulher", "women": "mulheres", "boy": "menino", "girl": "menina",
+        "person": "pessoa", "people": "pessoas", "child": "crianca", "baby": "bebe", "player": "jogador", "face": "rosto", "portrait": "retrato",
+        "soccer": "futebol", "football": "futebol", "ball": "bola", "shirt": "camisa", "jersey": "camisa",
+        "green": "verde", "yellow": "amarelo", "blue": "azul", "red": "vermelho", "black": "preto", "white": "branco",
+        "colorful": "colorido", "rainbow": "arco-iris", "gold": "dourado", "pink": "rosa", "purple": "roxo", "orange": "laranja",
+        "cat": "gato", "dog": "cachorro", "bird": "passaro", "horse": "cavalo", "animal": "animal",
+        "car": "carro", "truck": "caminhao", "bus": "onibus", "bike": "bicicleta", "motorcycle": "moto",
+        "house": "casa", "building": "predio", "city": "cidade", "street": "rua", "room": "sala", "bed": "cama", "table": "mesa",
+        "tree": "arvore", "flower": "flor", "flowers": "flores", "forest": "floresta", "beach": "praia", "ocean": "mar", "sea": "mar",
+        "mountain": "montanha", "sky": "ceu", "sun": "sol", "moon": "lua", "star": "estrela",
+        "circle": "circulo", "sphere": "esfera", "light": "luz", "glowing": "brilhante", "abstract": "abstrato",
+        "food": "comida", "cake": "bolo", "pizza": "pizza", "fruit": "fruta", "coffee": "cafe",
+        "drawing": "desenho", "painting": "pintura", "illustration": "ilustracao", "cartoon": "desenho", "logo": "logo", "art": "arte",
+        "sitting": "sentado", "standing": "em-pe", "running": "correndo", "smiling": "sorrindo", "holding": "segurando"
+      };
+      const words = String(enText || "")
         .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/\.(png|jpe?g|txt|webp)$/i, "")
-        .replace(/[^a-z0-9\s-]+/g, " ")
-        .trim()
+        .replace(/[^a-z0-9\s]/g, " ")
         .split(/\s+/)
         .filter(Boolean)
-        .slice(0, 5)
-        .join("-");
+        .map((w) => (w in dict ? dict[w] : w))
+        .filter((w) => w && w.length >= 2);
+      return [...new Set(words)].slice(0, 5).join("-") || "imagem-analisada";
     };
 
-    // Renomeia imagem analisando o conteúdo real via Puter Vision econômico
-    window.renameImageWithPuterEco = async function(imageDataUrl, targetInputId, prefix) {
+    window.analyzeImageNoLogin = async function(dataUrl, targetInputId, prefix) {
       const inp = targetInputId ? document.getElementById(targetInputId) : null;
       try {
-        if (typeof setStatus === "function") setStatus("Analisando imagem no Puter (modo econômico)...");
-        const lightDataUrl = await window.shrinkImageForEcoVision(imageDataUrl, 512);
-        const prompt = "Descreva o assunto principal desta imagem em português usando apenas 2 a 4 palavras simples separadas por hífen, sem extensão, sem aspas e sem pontuação (exemplo: gato-laranja-sofa).";
-        const reply = await window.callPuterEconomical(prompt, lightDataUrl);
-        const slug = window.cleanPuterSlug(reply);
-        if (slug) {
-          const finalName = prefix ? (prefix + "-" + slug).replace(/--+/g, "-") : slug;
-          if (inp) inp.value = finalName;
-          if (typeof setStatus === "function") setStatus("Puter nomeou pelo conteúdo: " + finalName);
-          return finalName;
-        }
+        const cap = await window.getLocalAiPipeline(
+          "image-to-text",
+          "Xenova/vit-gpt2-image-captioning",
+          "Analisando imagem sem login (aguarde na 1ª vez)..."
+        );
+        const out = await cap(dataUrl, { max_new_tokens: 24 });
+        const en = Array.isArray(out) && out[0]?.generated_text ? out[0].generated_text.trim() : "";
+        const slug = window.enCaptionToPtSlug(en);
+        const finalName = prefix ? (prefix + "-" + slug).replace(/--+/g, "-") : slug;
+        if (inp) inp.value = finalName;
+        if (typeof setStatus === "function") setStatus("IA identificou: \"" + en + "\" → " + finalName);
+        return finalName;
       } catch (err) {
-        if (typeof setStatus === "function") {
-          setStatus("Puter sem créditos/conexão no momento; você pode editar o nome manualmente.");
-        }
+        if (typeof setStatus === "function") setStatus("Análise visual indisponível offline; edite o nome se desejar.");
+        return inp ? (inp.value || "") : "";
       }
-      return inp ? (inp.value || "") : "";
     };
 
-    // Renomeia texto (.txt) pelo assunto real via Puter econômico
-    window.renameTextWithPuterEco = async function(rawText, targetInputId) {
-      const inp = targetInputId ? document.getElementById(targetInputId) : null;
-      const snippet = String(rawText || "").trim().slice(0, 1200);
-      if (!snippet) return "";
-      try {
-        if (typeof setStatus === "function") setStatus("Analisando conteúdo do texto no Puter...");
-        const prompt = "Crie um nome de arquivo curto em português (2 a 4 palavras separadas por hífen, sem extensão) que resuma o tema deste texto:\n\n" + snippet;
-        const reply = await window.callPuterEconomical(prompt);
-        const slug = window.cleanPuterSlug(reply);
-        if (slug) {
-          if (inp) inp.value = slug;
-          if (typeof setStatus === "function") setStatus("Puter nomeou pelo tema: " + slug);
-          return slug;
-        }
-      } catch (_) {
-        // Fallback local limpo por frequência de palavras do próprio texto
-        const words = snippet.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w.length >= 4);
-        const fallback = [...new Set(words)].slice(0, 4).join("-") || "texto-editado";
-        if (inp) inp.value = fallback;
-      }
-      return inp ? (inp.value || "") : "";
-    };
-
-    // Conecta os inputs de arquivo e botões de análise diretamente ao Puter econômico
-    (function wirePuterEcoAcrossApp() {
+    (function wireNoPopupInputs() {
       document.querySelectorAll("input[type='file']").forEach((inp) => {
-        if (inp.id === "bgCustomPhoto" || inp.dataset.puterEcoWired) return;
-        inp.dataset.puterEcoWired = "1";
+        if (inp.id === "bgCustomPhoto" || inp.dataset.noPopWired) return;
+        inp.dataset.noPopWired = "1";
         inp.addEventListener("change", (ev) => {
           const f = ev.target.files && ev.target.files[0];
           if (!f) return;
           const container = inp.closest("section, .card, div");
           const textInput = container ? container.querySelector("input[type='text']") : null;
           const isSketch = (inp.id + (textInput?.id || "")).toLowerCase().includes("sketch");
-          if (f.type && f.type.startsWith("text/")) {
-            const r = new FileReader();
-            r.onload = () => setTimeout(() => window.renameTextWithPuterEco(String(r.result || ""), textInput?.id || ""), 200);
-            r.readAsText(f);
-          } else if (f.type && f.type.startsWith("image/")) {
+          if (f.type && f.type.startsWith("image/")) {
             const r = new FileReader();
             r.onload = () => {
               const dataUrl = String(r.result || "");
-              window.__puterLastImageDataUrl = dataUrl;
-              setTimeout(() => window.renameImageWithPuterEco(dataUrl, textInput?.id || "", isSketch ? "desenho" : ""), 200);
+              window.__lastImageDataUrl = dataUrl;
+              setTimeout(() => window.analyzeImageNoLogin(dataUrl, textInput?.id || "", isSketch ? "desenho" : ""), 200);
             };
             r.readAsDataURL(f);
           }
         });
       });
-
-      document.querySelectorAll("button").forEach((btn) => {
-        const label = (btn.textContent || "").toLowerCase();
-        if ((label.includes("analisar") || label.includes("renomear") || label.includes("sugerir nome")) && !btn.dataset.puterEcoBtn) {
-          btn.dataset.puterEcoBtn = "1";
-          btn.addEventListener("click", () => {
-            const container = btn.closest("section, .card, div");
-            const textInput = container ? container.querySelector("input[type='text']") : null;
-            const canvasEl = container ? container.querySelector("canvas") : null;
-            const imgEl = container ? container.querySelector("img") : null;
-            let src = window.__puterLastImageDataUrl || "";
-            if (!src && canvasEl && canvasEl.width) {
-              try { src = canvasEl.toDataURL("image/jpeg", 0.8); } catch (_) {}
-            }
-            if (!src && imgEl && imgEl.src && imgEl.src.startsWith("data:")) {
-              src = imgEl.src;
-            }
-            if (src && textInput) {
-              setTimeout(() => window.renameImageWithPuterEco(src, textInput.id, ""), 150);
-            }
-          });
-        }
-      });
     })();
-    /* PUTER_ECO_SUITE_END */
+    /* NO_POPUP_AI_END */
+
+
+    
 
 
     
@@ -1718,13 +1668,13 @@
     async function callTxt2Img(finalPrompt, model) {
       if (!model || model === 'cheapest-auto') {
         try {
-          return await window.puter.ai.txt2img(finalPrompt, { model: 'gpt-image-1-mini', quality: 'low' });
+          return await window.Promise.reject(new Error('Use o gerador local ou configure chave própria')) && puter.ai.txt2img(finalPrompt, { model: 'gpt-image-1-mini', quality: 'low' });
         } catch (err) {
           if (/credit|balance|funding|quota|billing/i.test(String(err?.message || err || ''))) throw err;
-          return await window.puter.ai.txt2img(finalPrompt);
+          return await window.Promise.reject(new Error('Use o gerador local ou configure chave própria')) && puter.ai.txt2img(finalPrompt);
         }
       }
-      return await window.puter.ai.txt2img(finalPrompt, { model });
+      return await window.Promise.reject(new Error('Use o gerador local ou configure chave própria')) && puter.ai.txt2img(finalPrompt, { model });
     }
 
     async function runArtGenerator() {
