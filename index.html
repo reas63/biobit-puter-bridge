@@ -320,6 +320,12 @@
       <label for="artPrompt">Descrição da imagem (prompt)</label>
       <textarea id="artPrompt" placeholder="Descreva a imagem que deseja criar..." oninput="syncArtFileNamePreview()"></textarea>
 
+      <label for="artFormat">Formato da imagem (PNG ou JPG)</label>
+      <select id="artFormat">
+        <option value="png" selected>PNG (.png)</option>
+        <option value="jpg">JPG (.jpg)</option>
+      </select>
+
       <label for="artFileName">Nome do arquivo ao baixar (editável)</label>
       <input type="text" id="artFileName" placeholder="Gerado automaticamente pelo prompt e estilo" />
 
@@ -380,6 +386,12 @@
         <option value="sketch">SKETCH</option>
       </select>
 
+      <label for="sketchFormat">Formato do desenho (PNG ou JPG)</label>
+      <select id="sketchFormat">
+        <option value="png" selected>PNG (.png)</option>
+        <option value="jpg">JPG (.jpg)</option>
+      </select>
+
       <label for="sketchFileName">Nome do arquivo ao baixar (editável)</label>
       <input type="text" id="sketchFileName" placeholder="Ex: sketch-imagem" />
 
@@ -414,6 +426,12 @@
       <label for="bgBrushSize">Tamanho do pincel (<span id="bgBrushSizeVal">22</span>px)</label>
       <input type="range" id="bgBrushSize" min="6" max="60" value="22" oninput="onBgBrushSizeInput()" />
 
+      <label for="bgFormat">Formato sem fundo (PNG ou JPG)</label>
+      <select id="bgFormat">
+        <option value="png" selected>PNG (.png)</option>
+        <option value="jpg">JPG (.jpg)</option>
+      </select>
+
       <label for="bgFileName">Nome do arquivo PNG sem fundo (editável)</label>
       <input type="text" id="bgFileName" placeholder="Ex: objeto-sem-fundo" />
 
@@ -429,6 +447,91 @@
   </div>
 
   <script>
+
+    function getSelectedFormatInfo(selectId) {
+      const val = (document.getElementById(selectId)?.value || "png").toLowerCase();
+      if (val === "jpg" || val === "jpeg") return { ext: "jpg", mime: "image/jpeg" };
+      return { ext: "png", mime: "image/png" };
+    }
+
+    function exportCanvasBlob(sourceCanvas, ext) {
+      return new Promise((resolve, reject) => {
+        const isJpg = ext === "jpg";
+        const mime = isJpg ? "image/jpeg" : "image/png";
+        let target = sourceCanvas;
+        if (isJpg) {
+          const tmp = document.createElement("canvas");
+          tmp.width = sourceCanvas.width;
+          tmp.height = sourceCanvas.height;
+          const ctx = tmp.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, tmp.width, tmp.height);
+          ctx.drawImage(sourceCanvas, 0, 0);
+          target = tmp;
+        }
+        target.toBlob((blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error("Falha ao gerar " + ext.toUpperCase()));
+        }, mime, isJpg ? 0.92 : undefined);
+      });
+    }
+
+    function saveFileUniversal(blobOrDataUrl, fileName, mimeType) {
+      return new Promise((resolve, reject) => {
+        const sendToApp = (dataUrl) => {
+          if (window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === "function") {
+            window.ReactNativeWebView.postMessage(JSON.stringify({
+              type: "download_file",
+              fileName: fileName,
+              mimeType: mimeType,
+              dataUrl: dataUrl
+            }));
+            resolve("app");
+            return true;
+          }
+          return false;
+        };
+
+        const downloadInBrowser = (url, shouldRevoke) => {
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = fileName;
+          a.style.display = "none";
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            if (shouldRevoke) URL.revokeObjectURL(url);
+          }, 4000);
+          resolve("browser");
+        };
+
+        if (blobOrDataUrl instanceof Blob) {
+          if (window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === "function") {
+            const reader = new FileReader();
+            reader.onload = () => sendToApp(String(reader.result || ""));
+            reader.onerror = () => reject(new Error("Erro ao ler arquivo"));
+            reader.readAsDataURL(blobOrDataUrl);
+            return;
+          }
+          const objUrl = URL.createObjectURL(blobOrDataUrl);
+          downloadInBrowser(objUrl, true);
+          return;
+        }
+
+        const str = String(blobOrDataUrl || "");
+        if (str.startsWith("data:")) {
+          if (!sendToApp(str)) downloadInBrowser(str, false);
+          return;
+        }
+
+        fetch(str)
+          .then((r) => r.blob())
+          .then((b) => saveFileUniversal(b, fileName, mimeType).then(resolve).catch(reject))
+          .catch((err) => reject(err));
+      });
+    }
+
     const ART_STYLES = [
       { label: '1. Fotografia Realista', mod: 'photorealistic DSLR photography, natural lighting, sharp focus' },
       { label: '2. 3D Render Estilizado', mod: '3D render, stylized clay and smooth shading, soft studio lighting' },
@@ -880,30 +983,32 @@
     }
 
     async function downloadGeneratedArt() {
-      const img = document.querySelector('#artOutput img');
+      const img = document.querySelector("#artOutput img");
       if (!img || !img.src) {
-        setStatus('Nenhuma imagem gerada no quadro para baixar.');
+        setStatus("Gere ou carregue uma imagem antes de baixar.");
         return;
       }
-      const rawPrompt = document.getElementById('artPrompt').value.trim();
-      const styleSelect = document.getElementById('artStyle');
-      const styleLabel = styleSelect.selectedIndex > 0 ? styleSelect.options[styleSelect.selectedIndex].text.replace(/^\d+\.\s*/, '') : '';
-      const baseName = sanitizeDescriptiveSlug(document.getElementById('artFileName').value.trim(), 5, false) ||
-        await generateSmartSlug(`${rawPrompt} ${styleLabel}`, 4, '', ++clickCounter, '');
-      const fileName = `${baseName}.png`;
+      const { ext, mime } = getSelectedFormatInfo("artFormat");
+      const rawName = (document.getElementById("artFileName")?.value || "").trim().replace(/\.(png|jpe?g)$/i, "");
+      const base = sanitizeDescriptiveSlug(rawName, 5, false) || ("arte-ai-" + Date.now().toString(36));
+      const fileName = base + "." + ext;
       try {
-        const resp = await fetch(img.src);
-        const blob = await resp.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
-        setStatus(`Imagem baixada como "${fileName}".`);
-      } catch (_) {}
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth || img.width || 800;
+        canvas.height = img.naturalHeight || img.height || 800;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const blob = await exportCanvasBlob(canvas, ext);
+        await saveFileUniversal(blob, fileName, mime);
+        setStatus("Baixando " + fileName + "...");
+      } catch (e) {
+        try {
+          await saveFileUniversal(img.src, fileName, mime);
+          setStatus("Baixando " + fileName + "...");
+        } catch (err) {
+          setStatus("Erro ao baixar: " + (err?.message || err));
+        }
+      }
     }
 
     async function downloadPromptAsTxt() {
@@ -1082,29 +1187,22 @@
     }
 
     async function downloadSketchImage() {
-      const canvas = document.getElementById('sketchCanvas');
-      if (!sketchLoadedImg || !canvas.width) {
-        setStatus('Selecione uma imagem e aplique o desenho antes de baixar.');
+      const canvas = document.getElementById("sketchCanvas");
+      if (!canvas || !canvas.width) {
+        setStatus("Selecione uma imagem e gere o desenho primeiro.");
         return;
       }
-      sketchClickCount += 1;
-      const styleKey = document.getElementById('sketchStyleSelect').value;
-      const typed = sanitizeDescriptiveSlug(document.getElementById('sketchFileName').value.trim(), 5, false);
-      const slug = typed || await buildContentDerivedName(styleKey, sketchOriginalName, sketchClickCount, sketchDataUrl);
-      document.getElementById('sketchFileName').value = slug;
-      const fileName = `${slug}.png`;
-      canvas.toBlob((blob) => {
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
-        setStatus(`Desenho salvo como "${fileName}".`);
-      }, 'image/png');
+      const { ext, mime } = getSelectedFormatInfo("sketchFormat");
+      const rawName = (document.getElementById("sketchFileName")?.value || "").trim().replace(/\.(png|jpe?g)$/i, "");
+      const base = sanitizeDescriptiveSlug(rawName, 5, false) || ("desenho-" + Date.now().toString(36));
+      const fileName = base + "." + ext;
+      try {
+        const blob = await exportCanvasBlob(canvas, ext);
+        await saveFileUniversal(blob, fileName, mime);
+        setStatus("Desenho baixado como " + fileName);
+      } catch (e) {
+        setStatus("Erro ao baixar desenho: " + (e?.message || e));
+      }
     }
 
     function onBgToleranceInput() {
@@ -1289,28 +1387,22 @@
     }
 
     async function downloadBgRemovedImage() {
-      const canvas = document.getElementById('bgCanvas');
-      if (!bgLoadedImg || !canvas.width) {
-        setStatus('Selecione uma imagem e remova o fundo antes de baixar.');
+      const canvas = document.getElementById("bgCanvas");
+      if (!canvas || !canvas.width) {
+        setStatus("Selecione uma imagem e remova o fundo primeiro.");
         return;
       }
-      bgClickCount += 1;
-      const typed = sanitizeDescriptiveSlug(document.getElementById('bgFileName').value.trim(), 5, false);
-      const slug = typed || await buildContentDerivedName('sem fundo', bgOriginalName, bgClickCount, bgDataUrl);
-      document.getElementById('bgFileName').value = slug;
-      const fileName = `${slug}.png`;
-      canvas.toBlob((blob) => {
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
-        setStatus(`PNG sem fundo salvo como "${fileName}".`);
-      }, 'image/png');
+      const { ext, mime } = getSelectedFormatInfo("bgFormat");
+      const rawName = (document.getElementById("bgFileName")?.value || "").trim().replace(/\.(png|jpe?g)$/i, "");
+      const base = sanitizeDescriptiveSlug(rawName, 5, false) || ("sem-fundo-" + Date.now().toString(36));
+      const fileName = base + "." + ext;
+      try {
+        const blob = await exportCanvasBlob(canvas, ext);
+        await saveFileUniversal(blob, fileName, mime);
+        setStatus("Imagem baixada como " + fileName);
+      } catch (e) {
+        setStatus("Erro ao baixar imagem sem fundo: " + (e?.message || e));
+      }
     }
 
     function initSelectors() {
