@@ -822,34 +822,34 @@
 
       
       
-      <div id="bgLayerStudioBox" style="display:block;width:100%;box-sizing:border-box;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin:10px 0;">
-        <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:6px;">Trocar Fundo (Cor ou Imagem da Galeria)</div>
+      <div id="bgLayerStudioBox" style="display:block;width:100%;box-sizing:border-box;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin:10px 0;position:relative;z-index:10;">
+        <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:6px;">Trocar Fundo (Toque na Cor ou Foto da Galeria)</div>
 
-        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;">
-          <input type="color" id="bgCustomColor" value="#ffffff" style="width:44px;height:34px;padding:2px;border:1px solid #94a3b8;border-radius:8px;background:#ffffff;" />
-          <button type="button" data-bgcol="transparent" style="padding:6px 9px;font-size:12px;border-radius:6px;border:1px solid #64748b;background:#ffffff;color:#0f172a;font-weight:700;">Sem fundo</button>
-          <button type="button" data-bgcol="#ffffff" style="width:28px;height:28px;padding:0;border-radius:6px;border:1px solid #64748b;background:#ffffff;" title="Branco"></button>
-          <button type="button" data-bgcol="#000000" style="width:28px;height:28px;padding:0;border-radius:6px;border:1px solid #64748b;background:#000000;" title="Preto"></button>
-          <button type="button" data-bgcol="#bae6fd" style="width:28px;height:28px;padding:0;border-radius:6px;border:1px solid #64748b;background:#bae6fd;" title="Azul Claro"></button>
-          <button type="button" data-bgcol="#fde047" style="width:28px;height:28px;padding:0;border-radius:6px;border:1px solid #64748b;background:#fde047;" title="Amarelo"></button>
-          <button type="button" data-bgcol="#bbf7d0" style="width:28px;height:28px;padding:0;border-radius:6px;border:1px solid #64748b;background:#bbf7d0;" title="Verde Claro"></button>
-          <button type="button" data-bgcol="#fbcfe8" style="width:28px;height:28px;padding:0;border-radius:6px;border:1px solid #64748b;background:#fbcfe8;" title="Rosa"></button>
-          <button type="button" data-bgcol="#2563eb" style="width:28px;height:28px;padding:0;border-radius:6px;border:1px solid #64748b;background:#2563eb;" title="Azul"></button>
-          <button type="button" data-bgcol="#dc2626" style="width:28px;height:28px;padding:0;border-radius:6px;border:1px solid #64748b;background:#dc2626;" title="Vermelho"></button>
-          <button type="button" data-bgcol="#f97316" style="width:28px;height:28px;padding:0;border-radius:6px;border:1px solid #64748b;background:#f97316;" title="Laranja"></button>
-          <button type="button" data-bgcol="#7c3aed" style="width:28px;height:28px;padding:0;border-radius:6px;border:1px solid #64748b;background:#7c3aed;" title="Roxo"></button>
+        <div id="bgSwatchesRow" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;">
+          <input type="color" id="bgCustomColor" value="#ffffff" onchange="window.selectBgStudioColor(this.value, this)" oninput="window.selectBgStudioColor(this.value, this)" style="width:44px;height:34px;padding:2px;border:1px solid #94a3b8;border-radius:8px;background:#ffffff;" />
+          <button type="button" data-bgcol="transparent" onclick="window.selectBgStudioColor('transparent', this)" style="padding:6px 9px;font-size:12px;border-radius:6px;border:3px solid #0284c7;background:#ffffff;color:#0f172a;font-weight:700;">Sem fundo</button>
+          <button type="button" data-bgcol="#ffffff" onclick="window.selectBgStudioColor('#ffffff', this)" style="width:28px;height:28px;padding:0;border-radius:6px;border:1px solid #64748b;background:#ffffff;" title="Branco"></button>
+          <button type="button" data-bgcol="#000000" onclick="window.selectBgStudioColor('#000000', this)" style="width:28px;height:28px;padding:0;border-radius:6px;border:1px solid #64748b;background:#000000;" title="Preto"></button>
+          <button type="button" data-bgcol="#bae6fd" onclick="window.selectBgStudioColor('#bae6fd', this)" style="width:28px;height:28px;padding:0;border-radius:6px;border:1px solid #64748b;background:#bae6fd;" title="Azul Claro"></button>
+          <button type="button" data-bgcol="#fde047" onclick="window.selectBgStudioColor('#fde047', this)" style="width:28px;height:28px;padding:0;border-radius:6px;border:1px solid #64748b;background:#fde047;" title="Amarelo"></button>
+          <button type="button" data-bgcol="#bbf7d0" onclick="window.selectBgStudioColor('#bbf7d0', this)" style="width:28px;height:28px;padding:0;border-radius:6px;border:1px solid #64748b;background:#bbf7d0;" title="Verde Claro"></button>
+          <button type="button" data-bgcol="#fbcfe8" onclick="window.selectBgStudioColor('#fbcfe8', this)" style="width:28px;height:28px;padding:0;border-radius:6px;border:1px solid #64748b;background:#fbcfe8;" title="Rosa"></button>
+          <button type="button" data-bgcol="#2563eb" onclick="window.selectBgStudioColor('#2563eb', this)" style="width:28px;height:28px;padding:0;border-radius:6px;border:1px solid #64748b;background:#2563eb;" title="Azul"></button>
+          <button type="button" data-bgcol="#dc2626" onclick="window.selectBgStudioColor('#dc2626', this)" style="width:28px;height:28px;padding:0;border-radius:6px;border:1px solid #64748b;background:#dc2626;" title="Vermelho"></button>
+          <button type="button" data-bgcol="#f97316" onclick="window.selectBgStudioColor('#f97316', this)" style="width:28px;height:28px;padding:0;border-radius:6px;border:1px solid #64748b;background:#f97316;" title="Laranja"></button>
+          <button type="button" data-bgcol="#7c3aed" onclick="window.selectBgStudioColor('#7c3aed', this)" style="width:28px;height:28px;padding:0;border-radius:6px;border:1px solid #64748b;background:#7c3aed;" title="Roxo"></button>
         </div>
 
         <label for="bgCustomPhoto" style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">Ou escolha uma Imagem da Galeria para o fundo:</label>
-        <input type="file" id="bgCustomPhoto" accept="image/*" style="display:block;width:100%;box-sizing:border-box;padding:7px;border:1px solid #0284c7;border-radius:8px;background:#f0f9ff;color:#0f172a;font-size:12px;margin-bottom:6px;" />
+        <input type="file" id="bgCustomPhoto" accept="image/*" onchange="window.handleBgStudioPhotoUpload(this)" style="display:block;width:100%;box-sizing:border-box;padding:7px;border:1px solid #0284c7;border-radius:8px;background:#f0f9ff;color:#0f172a;font-size:12px;margin-bottom:6px;" />
 
         <div style="display:flex;gap:6px;align-items:center;">
-          <select id="bgPhotoFit" style="flex:1;padding:7px 8px;font-size:12px;margin-bottom:0;">
+          <select id="bgPhotoFit" onchange="window.renderLiveBgPreviewOnCanvas(false)" style="flex:1;padding:7px 8px;font-size:12px;margin-bottom:0;">
             <option value="cover" selected>Preencher quadro (Cover)</option>
             <option value="contain">Ajustar inteira (Contain)</option>
           </select>
-          <button type="button" id="btnClearBgPhoto" style="padding:7px 10px;font-size:12px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-weight:700;">Limpar Foto</button>
-          <button type="button" id="btnApplyBgChanges" style="padding:8px 12px;font-size:12px;border-radius:8px;border:none;background:#0284c7;color:#ffffff;font-weight:700;">✓ Aplicar</button>
+          <button type="button" onclick="window.clearBgStudioPhoto()" style="padding:7px 10px;font-size:12px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-weight:700;">Limpar Foto</button>
+          <button type="button" onclick="window.renderLiveBgPreviewOnCanvas(true)" style="padding:8px 12px;font-size:12px;border-radius:8px;border:none;background:#0284c7;color:#ffffff;font-weight:700;">✓ Aplicar</button>
         </div>
       </div>
       <!-- /bgLayerStudioBox -->
@@ -1888,8 +1888,8 @@
       }
 
       ctx.putImageData(baseData, 0, 0);
-      if (typeof window.captureCutoutLayerFromCanvas === 'function' && typeof canvas !== 'undefined' && canvas && canvas.id === 'bgCanvas') { window.captureCutoutLayerFromCanvas(canvas); if (window.__bgStudioMode !== 'transparent') window.renderLiveBgPreviewOnCanvas(false); }
-const newName = await buildContentDerivedName('sem fundo', bgOriginalName, bgClickCount, bgDataUrl);
+      if (typeof canvas !== "undefined" && canvas && canvas.id === "bgCanvas" && typeof window.captureCutoutLayerFromCanvas === "function") { window.captureCutoutLayerFromCanvas(canvas); window.renderLiveBgPreviewOnCanvas(false); }
+      const newName = await buildContentDerivedName('sem fundo', bgOriginalName, bgClickCount, bgDataUrl);
       document.getElementById('bgFileName').value = newName;
       setStatus(`Fundo removido pelas bordas! Novo nome: ${newName}.png`);
     }
@@ -1935,8 +1935,8 @@ const newName = await buildContentDerivedName('sem fundo', bgOriginalName, bgCli
         }
       }
       ctx.putImageData(current, 0, 0);
-    if (typeof window.captureCutoutLayerFromCanvas === 'function' && typeof canvas !== 'undefined' && canvas && canvas.id === 'bgCanvas') { window.captureCutoutLayerFromCanvas(canvas); if (window.__bgStudioMode !== 'transparent') window.renderLiveBgPreviewOnCanvas(false); }
-}
+      if (typeof canvas !== "undefined" && canvas && canvas.id === "bgCanvas" && typeof window.captureCutoutLayerFromCanvas === "function") { window.captureCutoutLayerFromCanvas(canvas); window.renderLiveBgPreviewOnCanvas(false); }
+    }
 
     function bindBgCanvasBrush() {
       const canvas = document.getElementById('bgCanvas');
