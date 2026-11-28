@@ -166,7 +166,7 @@
       canvas.style.backgroundSize = "16px 16px";
       canvas.style.backgroundPosition = "0 0, 0 8px, 8px -8px, -8px 0";
       canvas.style.backgroundRepeat = "repeat";
-      canvas.style.backgroundImage = "linear-gradient(45deg, #e2e8f0 25%, transparent 25%), linear-gradient(-45deg, #e2e8f0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e2e8f0 75%), linear-gradient(-45deg, transparent 75%, #e2e8f0 75%)";
+      canvas.style.backgroundImage = "none";
     }
 
     function composeFinalBgCanvas(sourceCanvas, forceOpaqueWhite) {
@@ -882,17 +882,8 @@
     };
 
     window.drawCheckerboardOnCtx = function(ctx, w, h) {
-      const size = 14;
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#e2e8f0";
-      for (let y = 0; y < h; y += size) {
-        for (let x = 0; x < w; x += size) {
-          if (((x / size) + (y / size)) % 2 === 0) {
-            ctx.fillRect(x, y, size, size);
-          }
-        }
-      }
     };
 
     window.drawPhotoLayerOnCtx = function(ctx, w, h) {
