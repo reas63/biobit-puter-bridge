@@ -581,7 +581,7 @@
   </style>
 </head>
 <body>
-  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 5.3 • Cloudflare Workers AI (FLUX + SDXL + LLaVA + Llama)</span></div>
+  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 5.4 • Cloudflare Workers AI (FLUX + SDXL + LLaVA + Llama)</span></div>
   <div class="wrap">
     <div class="topbar">
       <div class="brand">🚀 AI Master Hub</div>
@@ -2452,25 +2452,55 @@
 </script>
 <script>
 
+    
+
+</script>
+<script>
+
     /* CLOUDFLARE_ART_OVERRIDE_START */
-    (function overrideArtStudioV53() {
+    (function overrideArtStudioV54() {
       window.__cfLastGeneratedDataUrl = null;
 
+      function setupCloudflareModels() {
+        const modelSel = document.getElementById("artModel");
+        if (modelSel) {
+          modelSel.innerHTML = [
+            "<option value=\"cf-flux-fast\" selected>⚡ Cloudflare FLUX.1 Schnell (Rápido • Gratuito)</option>",
+            "<option value=\"cf-sdxl-hd\">🎨 Cloudflare SDXL 1.0 (Alta Definição • Gratuito)</option>"
+          ].join("");
+        }
+        const topBtn = document.getElementById("puterAuthBtn");
+        if (topBtn) {
+          topBtn.textContent = "⚡ Cloudflare AI Ativo";
+          topBtn.style.background = "#16a34a";
+          topBtn.style.color = "#ffffff";
+          topBtn.style.borderColor = "#16a34a";
+        }
+      }
+
       function getPreviewCard() {
-        return [...document.querySelectorAll("div")].find(d =>
-          d.children.length === 0 && /Card quadrado|Modo Custo Zero/i.test(d.textContent || "")
+        const btn = document.getElementById("generateArtBtn");
+        const container = btn ? btn.closest(".card, .panel, section, div") : document.body;
+        const candidates = [...(container || document.body).querySelectorAll("div")];
+        return candidates.find(d =>
+          /Card quadrado|Modo Custo Zero Ativo|Gerando imagem no Cloudflare|❌ Erro:/i.test(d.textContent || "") &&
+          d.querySelectorAll("button, input, select, textarea").length === 0
         ) || document.getElementById("artPreview") || document.getElementById("artResult");
       }
 
       function showBoxMessage(msg, isError) {
         const box = getPreviewCard();
         if (box) {
-          box.innerHTML = "<div style="padding:16px;text-align:center;font-size:14px;font-weight:600;color:" + (isError ? "#dc2626" : "#0284c7") + ";">" + msg + "</div>";
+          box.innerHTML = "<div style=\"padding:20px 12px;text-align:center;font-size:14px;font-weight:600;line-height:1.4;color:" + (isError ? "#dc2626" : "#0284c7") + ";\">" + msg + "</div>";
         }
         if (typeof setStatus === "function") setStatus(msg);
       }
 
-      window.runArtGenerator = async function() {
+      window.runArtGenerator = async function(ev) {
+        if (ev && typeof ev.preventDefault === "function") {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+        }
         const raw = (document.getElementById("artPrompt")?.value || "").trim();
         if (!raw) {
           showBoxMessage("Digite uma descrição no campo de prompt antes de gerar.", true);
@@ -2479,9 +2509,9 @@
         const styleSel = document.getElementById("artStyle");
         const styleVal = styleSel ? String(styleSel.value || "").trim() : "";
         const styleText = styleSel && styleSel.selectedIndex >= 0
-          ? String(styleSel.options[styleSel.selectedIndex].text || "").trim()
+          ? String(styleSel.options[styleSel.selectedIndex].text || "").replace(/^\d+\.\s*/, "").trim()
           : "";
-        const styleHint = styleVal && styleVal !== "none" && styleVal !== "default"
+        const styleHint = styleVal && !["none", "default", "0"].includes(styleVal.toLowerCase())
           ? styleVal
           : (styleText && !/nenhum|padrão|livre/i.test(styleText) ? styleText : "");
         const finalPrompt = styleHint ? (raw + ", " + styleHint) : raw;
@@ -2496,8 +2526,7 @@
 
         try {
           const modelSel = document.getElementById("artModel");
-          const modelVal = modelSel ? String(modelSel.value || "").toLowerCase() : "";
-          const isHd = modelVal.includes("hd") || modelVal.includes("xl") || modelVal.includes("sdxl") || modelVal.includes("pro");
+          const isHd = modelSel && String(modelSel.value || "").includes("hd");
 
           const resp = await fetch("https://biobit-ai-studio.reas63.workers.dev", {
             method: "POST",
@@ -2525,7 +2554,7 @@
             try { syncArtFileNamePreview(); } catch (_) {}
           }
           if (typeof setStatus === "function") {
-            setStatus("Arte gerada com sucesso (" + (json.model || "Cloudflare AI") + ")!");
+            setStatus("Arte gerada sem marca d'água (" + (json.model || "Cloudflare AI") + ")!");
           }
         } catch (err) {
           showBoxMessage("❌ Erro: " + (err?.message || err), true);
@@ -2537,9 +2566,13 @@
         }
       };
 
-      const btn = document.getElementById("generateArtBtn");
-      if (btn) {
-        btn.setAttribute("onclick", "window.runArtGenerator()");
+      setupCloudflareModels();
+      const oldBtn = document.getElementById("generateArtBtn");
+      if (oldBtn && oldBtn.parentNode) {
+        const cleanBtn = oldBtn.cloneNode(true);
+        cleanBtn.removeAttribute("onclick");
+        cleanBtn.addEventListener("click", window.runArtGenerator, true);
+        oldBtn.parentNode.replaceChild(cleanBtn, oldBtn);
       }
     })();
     /* CLOUDFLARE_ART_OVERRIDE_END */
