@@ -581,7 +581,7 @@
   </style>
 </head>
 <body>
-  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 5.4 • Cloudflare Workers AI (FLUX + SDXL + LLaVA + Llama)</span></div>
+  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 5.5 • Cloudflare Workers AI (FLUX + SDXL + LLaVA + Llama)</span></div>
   <div class="wrap">
     <div class="topbar">
       <div class="brand">🚀 AI Master Hub</div>
@@ -2457,8 +2457,13 @@
 </script>
 <script>
 
+    
+
+</script>
+<script>
+
     /* CLOUDFLARE_ART_OVERRIDE_START */
-    (function overrideArtStudioV54() {
+    (function overrideArtStudioV55() {
       window.__cfLastGeneratedDataUrl = null;
 
       function setupCloudflareModels() {
@@ -2479,19 +2484,48 @@
       }
 
       function getPreviewCard() {
+        if (window.__cfCachedArtBox && document.body.contains(window.__cfCachedArtBox)) {
+          return window.__cfCachedArtBox;
+        }
+        const explicit = document.getElementById("artPreview")
+          || document.getElementById("artResult")
+          || document.getElementById("artImageBox")
+          || document.getElementById("artOutput");
+        if (explicit) {
+          window.__cfCachedArtBox = explicit;
+          return explicit;
+        }
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+        let node;
+        while ((node = walker.nextNode())) {
+          if (/Card quadrado:s*o resultado aparecer/i.test(node.nodeValue || "")) {
+            let el = node.parentElement;
+            if (el && (el.tagName === "SPAN" || el.tagName === "P" || el.tagName === "SMALL") && el.parentElement) {
+              el = el.parentElement;
+            }
+            window.__cfCachedArtBox = el;
+            return el;
+          }
+        }
         const btn = document.getElementById("generateArtBtn");
-        const container = btn ? btn.closest(".card, .panel, section, div") : document.body;
-        const candidates = [...(container || document.body).querySelectorAll("div")];
-        return candidates.find(d =>
-          /Card quadrado|Modo Custo Zero Ativo|Gerando imagem no Cloudflare|❌ Erro:/i.test(d.textContent || "") &&
-          d.querySelectorAll("button, input, select, textarea").length === 0
-        ) || document.getElementById("artPreview") || document.getElementById("artResult");
+        let fallback = btn ? btn.parentElement : null;
+        while (fallback && fallback !== document.body) {
+          const box = [...fallback.querySelectorAll("div")].find(d =>
+            d.offsetHeight >= 180 && d.querySelectorAll("button, input, select, textarea").length === 0
+          );
+          if (box) {
+            window.__cfCachedArtBox = box;
+            return box;
+          }
+          fallback = fallback.parentElement;
+        }
+        return null;
       }
 
       function showBoxMessage(msg, isError) {
         const box = getPreviewCard();
         if (box) {
-          box.innerHTML = "<div style=\"padding:20px 12px;text-align:center;font-size:14px;font-weight:600;line-height:1.4;color:" + (isError ? "#dc2626" : "#0284c7") + ";\">" + msg + "</div>";
+          box.innerHTML = "<div style=\"padding:24px 12px;text-align:center;font-size:14px;font-weight:600;line-height:1.4;color:" + (isError ? "#dc2626" : "#0284c7") + ";\">" + msg + "</div>";
         }
         if (typeof setStatus === "function") setStatus(msg);
       }
@@ -2516,6 +2550,7 @@
           : (styleText && !/nenhum|padrão|livre/i.test(styleText) ? styleText : "");
         const finalPrompt = styleHint ? (raw + ", " + styleHint) : raw;
 
+        const box = getPreviewCard();
         const btn = document.getElementById("generateArtBtn");
         const origLabel = btn ? btn.innerHTML : "🎨 Gerar / Preparar Arte";
         if (btn) {
@@ -2541,15 +2576,24 @@
           }
 
           window.__cfLastGeneratedDataUrl = json.dataURI;
-          const box = getPreviewCard();
+
+          if (typeof renderImageResult === "function") {
+            try { renderImageResult(json.dataURI, finalPrompt); } catch (_) {}
+          }
+
           if (box) {
+            box.style.padding = "8px";
+            box.style.display = "flex";
+            box.style.alignItems = "center";
+            box.style.justifyContent = "center";
             box.innerHTML = "";
             const img = document.createElement("img");
             img.src = json.dataURI;
             img.alt = finalPrompt;
-            img.style.cssText = "width:100%;max-width:100%;border-radius:12px;display:block;margin:0 auto;";
+            img.style.cssText = "width:100%;max-width:100%;height:auto;border-radius:12px;display:block;";
             box.appendChild(img);
           }
+
           if (typeof syncArtFileNamePreview === "function") {
             try { syncArtFileNamePreview(); } catch (_) {}
           }
