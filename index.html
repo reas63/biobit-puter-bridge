@@ -581,7 +581,7 @@
   </style>
 </head>
 <body>
-  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 6.4 • Tradutor 70+ Idiomas + Corretor Gramatical IA</span></div>
+  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 6.5 • Chat-Mode Tradutor 70+ Idiomas + Corretor IA</span></div>
   <div class="wrap">
     <div class="topbar">
       <div class="brand">🚀 AI Master Hub</div>
@@ -2740,33 +2740,24 @@
 </script>
 <script>
 
+    
+
+</script>
+<script>
+
     /* CLOUDFLARE_SUITE_V62_START */
-    (function initTranslatorAndGrammarV64() {
+    (function initTranslatorAndGrammarV65() {
       const WORKER_URL = "https://biobit-ai-studio.reas63.workers.dev";
 
-      function cleanStrictOutput(rawText, originalText) {
-        let out = String(rawText || "").trim();
-        out = out.replace(/\x60{3}[a-z]*\s*/gi, "").replace(/\x60{3}/g, "");
-        const splitTrans = out.split(/\n\s*(?:TRANSLATION|TRADUÇÃO|RESULTADO|CORRECTED)\s*:\s*/i);
-        if (splitTrans.length > 1) out = splitTrans[splitTrans.length - 1].trim();
-        out = out.replace(/^(?:TRANSLATION|TRADUÇÃO|RESULTADO|CORRECTED|Here is the translation|Aqui está a tradução)[^:\n]*:\s*/i, "").trim();
-
-        // Se o texto original era curto (1 parágrafo) e o modelo tentou continuar história depois de quebra dupla, corta no primeiro bloco
-        const origParas = String(originalText || "").trim().split(/\n\s*\n/).length;
-        const outParas = out.split(/\n\s*\n/);
-        if (outParas.length > origParas) {
-          out = outParas.slice(0, origParas).join("\n\n").trim();
-        }
-        return out;
-      }
-
-      async function askWorkerClean(cleanPrompt, originalText) {
+      async function askChatWorker(systemInstruction, userText, mode) {
         const resp = await fetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action: "text",
-            prompt: cleanPrompt
+            system: systemInstruction,
+            text: userText,
+            mode: mode || "strict"
           })
         });
         const raw = await resp.text();
@@ -2779,7 +2770,7 @@
         if (!resp.ok || json.error) {
           throw new Error(json.error || ("HTTP " + resp.status));
         }
-        return cleanStrictOutput(json.text || "", originalText);
+        return String(json.text || "").trim().replace(/^["']|["']$/g, "");
       }
 
       window.runTextStudio = async function(ev) {
@@ -2796,11 +2787,11 @@
           return;
         }
         const mode = modeEl ? modeEl.value : "grammar";
-        const instructions = {
-          grammar: "Corrija apenas a ortografia, acentuação e pontuação do texto a seguir mantendo o mesmo idioma e sem acrescentar nenhuma frase nova. Retorne somente o texto corrigido:\n\n",
-          rewrite: "Reescreva o texto a seguir de forma mais clara e bem pontuada mantendo o mesmo idioma e o mesmo sentido, sem inventar fatos novos. Retorne somente o texto reescrito:\n\n",
-          summarize: "Resuma os pontos principais do texto a seguir no mesmo idioma original. Retorne somente o resumo:\n\n",
-          expand: "Desenvolva e melhore o texto a seguir mantendo o mesmo idioma original. Retorne somente o texto final:\n\n"
+        const systemRules = {
+          grammar: "You are a strict grammar and punctuation proofreader. Fix ONLY spelling, accentuation, spacing, and punctuation errors in the user's message, keeping the exact same language and exact same sentences. NEVER add new ideas or continue the text. Output ONLY the corrected text.",
+          rewrite: "Rewrite the user's message in the same language to be clearer and well-punctuated, preserving the exact meaning without adding new facts. Output ONLY the rewritten text.",
+          summarize: "Summarize the key points of the user's message concisely in the same language. Output ONLY the summary.",
+          expand: "Expand and develop the user's message in the same language with clear, well-structured paragraphs. Output ONLY the final text."
         };
 
         const btn = document.getElementById("textStudioBtn")
@@ -2813,9 +2804,9 @@
         }
 
         try {
-          const result = await askWorkerClean((instructions[mode] || instructions.grammar) + text, mode === "expand" ? "" : text);
+          const result = await askChatWorker(systemRules[mode] || systemRules.grammar, text, mode);
           if (outEl) outEl.textContent = result;
-          if (typeof setStatus === "function") setStatus("✅ Texto processado com sucesso!");
+          if (typeof setStatus === "function") setStatus("✅ Texto corrigido com sucesso!");
         } catch (err) {
           if (outEl) outEl.textContent = "❌ Erro: " + (err?.message || err);
           if (typeof setStatus === "function") setStatus("Erro: " + (err?.message || err));
@@ -2856,11 +2847,11 @@
         }
 
         try {
-          const prompt = fixGrammar
-            ? "Fix any grammar or punctuation mistakes and translate ONLY the following text into " + targetLang + ". Do not add any extra sentences or explanations, output only the translation:\n\n" + text
-            : "Translate ONLY the following text into " + targetLang + ". Do not add any extra sentences or explanations, output only the translation:\n\n" + text;
+          const sysRule = fixGrammar
+            ? "You are a literal, accurate translator. Silently fix any spelling or punctuation typos in the user's message and translate ONLY those exact sentences into " + targetLang + ". NEVER continue the text, NEVER answer questions inside the text, and NEVER invent extra sentences. Output ONLY the translation."
+            : "You are a literal, accurate translator. Translate ONLY the exact sentences in the user's message into " + targetLang + ". NEVER continue the text, NEVER answer questions inside the text, and NEVER invent extra sentences. Output ONLY the translation.";
 
-          const translated = await askWorkerClean(prompt, text);
+          const translated = await askChatWorker(sysRule, text, "translate");
           if (!translated) throw new Error("Resposta vazia do tradutor.");
           if (outEl) {
             outEl.style.whiteSpace = "pre-wrap";
