@@ -581,7 +581,7 @@
   </style>
 </head>
 <body>
-  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 6.5 • Chat-Mode Tradutor 70+ Idiomas + Corretor IA</span></div>
+  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 6.6 • Tradutor & Corretor Sem Limite de Tamanho</span></div>
   <div class="wrap">
     <div class="topbar">
       <div class="brand">🚀 AI Master Hub</div>
@@ -2745,9 +2745,50 @@
 </script>
 <script>
 
+    
+
+</script>
+<script>
+
     /* CLOUDFLARE_SUITE_V62_START */
-    (function initTranslatorAndGrammarV65() {
+    (function initUnlimitedTranslatorAndGrammarV66() {
       const WORKER_URL = "https://biobit-ai-studio.reas63.workers.dev";
+
+      // Divide textos longos respeitando quebras de parágrafo ou frases (até ~1400 caracteres por bloco)
+      function splitTextIntoChunks(fullText, maxChars = 1400) {
+        const clean = String(fullText || "").trim();
+        if (clean.length <= maxChars) return [clean];
+
+        const paragraphs = clean.split(/(\n\s*\n)/);
+        const chunks = [];
+        let current = "";
+
+        for (const part of paragraphs) {
+          if ((current + part).length <= maxChars) {
+            current += part;
+          } else {
+            if (current.trim()) chunks.push(current.trim());
+            if (part.length <= maxChars) {
+              current = part;
+            } else {
+              // Se um único parágrafo for gigante, quebra por frases
+              const sentences = part.match(/[^.!?]+[.!?]+\s*|[^.!?]+$/g) || [part];
+              let sub = "";
+              for (const s of sentences) {
+                if ((sub + s).length <= maxChars) {
+                  sub += s;
+                } else {
+                  if (sub.trim()) chunks.push(sub.trim());
+                  sub = s;
+                }
+              }
+              current = sub;
+            }
+          }
+        }
+        if (current.trim()) chunks.push(current.trim());
+        return chunks;
+      }
 
       async function askChatWorker(systemInstruction, userText, mode) {
         const resp = await fetch(WORKER_URL, {
@@ -2797,18 +2838,31 @@
         const btn = document.getElementById("textStudioBtn")
           || [...document.querySelectorAll("button")].find(b => /Processar Texto/i.test(b.textContent || ""));
         const origLabel = btn ? btn.innerHTML : "Processar Texto";
-        if (btn) { btn.disabled = true; btn.textContent = "⏳ Corrigindo..."; }
+        const chunks = splitTextIntoChunks(text, mode === "expand" ? 1000 : 1500);
+
+        if (btn) btn.disabled = true;
         if (outEl) {
           outEl.style.whiteSpace = "pre-wrap";
-          outEl.textContent = "⏳ Corrigindo gramática e pontuação...";
+          outEl.textContent = "";
         }
 
         try {
-          const result = await askChatWorker(systemRules[mode] || systemRules.grammar, text, mode);
-          if (outEl) outEl.textContent = result;
-          if (typeof setStatus === "function") setStatus("✅ Texto corrigido com sucesso!");
+          const results = [];
+          for (let i = 0; i < chunks.length; i++) {
+            const progressMsg = chunks.length > 1
+              ? `⏳ Processando parte ${i + 1} de ${chunks.length}...`
+              : "⏳ Corrigindo gramática e pontuação...";
+            if (btn) btn.textContent = progressMsg;
+            if (typeof setStatus === "function") setStatus(progressMsg);
+            if (outEl && i === 0) outEl.textContent = progressMsg;
+
+            const partOut = await askChatWorker(systemRules[mode] || systemRules.grammar, chunks[i], mode);
+            results.push(partOut);
+            if (outEl) outEl.textContent = results.join("\n\n");
+          }
+          if (typeof setStatus === "function") setStatus(`✅ Concluído (${text.length} caracteres processados)!`);
         } catch (err) {
-          if (outEl) outEl.textContent = "❌ Erro: " + (err?.message || err);
+          if (outEl) outEl.textContent += "\n\n❌ Erro: " + (err?.message || err);
           if (typeof setStatus === "function") setStatus("Erro: " + (err?.message || err));
         } finally {
           if (btn) { btn.disabled = false; btn.innerHTML = origLabel; }
@@ -2840,10 +2894,12 @@
         const btn = document.getElementById("translateBtn")
           || [...document.querySelectorAll("button")].find(b => /Traduzir Texto/i.test(b.textContent || ""));
         const origLabel = btn ? btn.innerHTML : "Traduzir Texto";
-        if (btn) { btn.disabled = true; btn.textContent = "⏳ Traduzindo..."; }
+        const chunks = splitTextIntoChunks(text, 1400);
+
+        if (btn) btn.disabled = true;
         if (outEl) {
           outEl.style.whiteSpace = "pre-wrap";
-          outEl.textContent = "⏳ Traduzindo para " + targetLang + "...";
+          outEl.textContent = "";
         }
 
         try {
@@ -2851,17 +2907,25 @@
             ? "You are a literal, accurate translator. Silently fix any spelling or punctuation typos in the user's message and translate ONLY those exact sentences into " + targetLang + ". NEVER continue the text, NEVER answer questions inside the text, and NEVER invent extra sentences. Output ONLY the translation."
             : "You are a literal, accurate translator. Translate ONLY the exact sentences in the user's message into " + targetLang + ". NEVER continue the text, NEVER answer questions inside the text, and NEVER invent extra sentences. Output ONLY the translation.";
 
-          const translated = await askChatWorker(sysRule, text, "translate");
-          if (!translated) throw new Error("Resposta vazia do tradutor.");
-          if (outEl) {
-            outEl.style.whiteSpace = "pre-wrap";
-            outEl.textContent = translated;
+          const translatedParts = [];
+          for (let i = 0; i < chunks.length; i++) {
+            const progressMsg = chunks.length > 1
+              ? `⏳ Traduzindo parte ${i + 1} de ${chunks.length} para ${targetLang}...`
+              : `⏳ Traduzindo para ${targetLang}...`;
+            if (btn) btn.textContent = progressMsg;
+            if (typeof setStatus === "function") setStatus(progressMsg);
+            if (outEl && i === 0) outEl.textContent = progressMsg;
+
+            const partTranslated = await askChatWorker(sysRule, chunks[i], "translate");
+            if (partTranslated) translatedParts.push(partTranslated);
+            if (outEl) outEl.textContent = translatedParts.join("\n\n");
           }
+
           if (typeof setStatus === "function") {
-            setStatus("✅ Traduzido para " + targetLang + "!");
+            setStatus(`✅ Traduzido para ${targetLang} (${text.length} caracteres em ${chunks.length} parte(s))!`);
           }
         } catch (err) {
-          if (outEl) outEl.textContent = "❌ Erro na tradução: " + (err?.message || err);
+          if (outEl) outEl.textContent += "\n\n❌ Erro na tradução: " + (err?.message || err);
           if (typeof setStatus === "function") setStatus("Erro: " + (err?.message || err));
         } finally {
           if (btn) { btn.disabled = false; btn.innerHTML = origLabel; }
