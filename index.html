@@ -581,7 +581,7 @@
   </style>
 </head>
 <body>
-  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 5.2 • Cloudflare Workers AI (FLUX + SDXL + LLaVA + Llama)</span></div>
+  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 5.3 • Cloudflare Workers AI (FLUX + SDXL + LLaVA + Llama)</span></div>
   <div class="wrap">
     <div class="topbar">
       <div class="brand">🚀 AI Master Hub</div>
@@ -2447,84 +2447,88 @@
 </script>
 <script>
 
+    
+
+</script>
+<script>
+
     /* CLOUDFLARE_ART_OVERRIDE_START */
-    (function overrideArtStudioWithCloudflare() {
+    (function overrideArtStudioV53() {
       window.__cfLastGeneratedDataUrl = null;
 
-      function buildStyledArtPrompt() {
+      function getPreviewCard() {
+        return [...document.querySelectorAll("div")].find(d =>
+          d.children.length === 0 && /Card quadrado|Modo Custo Zero/i.test(d.textContent || "")
+        ) || document.getElementById("artPreview") || document.getElementById("artResult");
+      }
+
+      function showBoxMessage(msg, isError) {
+        const box = getPreviewCard();
+        if (box) {
+          box.innerHTML = "<div style="padding:16px;text-align:center;font-size:14px;font-weight:600;color:" + (isError ? "#dc2626" : "#0284c7") + ";">" + msg + "</div>";
+        }
+        if (typeof setStatus === "function") setStatus(msg);
+      }
+
+      window.runArtGenerator = async function() {
         const raw = (document.getElementById("artPrompt")?.value || "").trim();
+        if (!raw) {
+          showBoxMessage("Digite uma descrição no campo de prompt antes de gerar.", true);
+          return;
+        }
         const styleSel = document.getElementById("artStyle");
         const styleVal = styleSel ? String(styleSel.value || "").trim() : "";
         const styleText = styleSel && styleSel.selectedIndex >= 0
           ? String(styleSel.options[styleSel.selectedIndex].text || "").trim()
           : "";
-        if (!raw) return "";
         const styleHint = styleVal && styleVal !== "none" && styleVal !== "default"
           ? styleVal
           : (styleText && !/nenhum|padrão|livre/i.test(styleText) ? styleText : "");
-        return styleHint ? (raw + ", " + styleHint) : raw;
-      }
-
-      function findArtPreviewBox() {
-        return document.getElementById("artPreview")
-          || document.getElementById("artResult")
-          || document.getElementById("artOutput")
-          || document.querySelector("#panel-art .preview-box, #tab-content-art .preview-box")
-          || (() => {
-            const btn = document.getElementById("generateArtBtn");
-            const card = btn ? btn.closest("section, .card, .panel, div") : null;
-            if (!card) return null;
-            const divs = [...card.querySelectorAll("div")];
-            return divs.reverse().find(d => d.textContent.includes("Modo Custo Zero") || d.style.minHeight || d.className.includes("preview") || d.className.includes("result")) || divs[0];
-          })();
-      }
-
-      window.runArtGenerator = async function() {
-        const finalPrompt = buildStyledArtPrompt();
-        if (!finalPrompt) {
-          if (typeof setStatus === "function") setStatus("Digite uma descrição para gerar a arte.");
-          return;
-        }
+        const finalPrompt = styleHint ? (raw + ", " + styleHint) : raw;
 
         const btn = document.getElementById("generateArtBtn");
         const origLabel = btn ? btn.innerHTML : "🎨 Gerar / Preparar Arte";
         if (btn) {
           btn.disabled = true;
-          btn.textContent = "⏳ Gerando arte na IA...";
+          btn.textContent = "⏳ Gerando arte (5-12s)...";
         }
+        showBoxMessage("⏳ Gerando imagem no Cloudflare Workers AI...", false);
 
         try {
           const modelSel = document.getElementById("artModel");
           const modelVal = modelSel ? String(modelSel.value || "").toLowerCase() : "";
           const isHd = modelVal.includes("hd") || modelVal.includes("xl") || modelVal.includes("sdxl") || modelVal.includes("pro");
 
-          const dataURI = await window.generateArtWithCloudflare(finalPrompt, isHd ? "hd" : "fast");
-          window.__cfLastGeneratedDataUrl = dataURI;
-
-          if (typeof renderImageResult === "function") {
-            try { renderImageResult(dataURI, finalPrompt); } catch (_) {}
+          const resp = await fetch("https://biobit-ai-studio.reas63.workers.dev", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "image", prompt: finalPrompt, quality: isHd ? "hd" : "fast" })
+          });
+          const rawText = await resp.text();
+          let json;
+          try { json = JSON.parse(rawText); } catch (_) { throw new Error("Resposta inválida do Worker: " + rawText.slice(0, 120)); }
+          if (!resp.ok || json.error || !json.dataURI) {
+            throw new Error(json.error || ("HTTP " + resp.status + " sem imagem"));
           }
 
-          const box = findArtPreviewBox();
+          window.__cfLastGeneratedDataUrl = json.dataURI;
+          const box = getPreviewCard();
           if (box) {
             box.innerHTML = "";
             const img = document.createElement("img");
-            img.src = dataURI;
+            img.src = json.dataURI;
             img.alt = finalPrompt;
-            img.style.cssText = "width:100%;max-width:100%;border-radius:12px;display:block;margin:0 auto;box-shadow:0 4px 14px rgba(0,0,0,0.12);";
+            img.style.cssText = "width:100%;max-width:100%;border-radius:12px;display:block;margin:0 auto;";
             box.appendChild(img);
           }
-
           if (typeof syncArtFileNamePreview === "function") {
             try { syncArtFileNamePreview(); } catch (_) {}
           }
           if (typeof setStatus === "function") {
-            setStatus("Arte pronta! Toque em Baixar Imagem Renomeada para salvar.");
+            setStatus("Arte gerada com sucesso (" + (json.model || "Cloudflare AI") + ")!");
           }
         } catch (err) {
-          if (typeof setStatus === "function") {
-            setStatus("Erro ao gerar imagem: " + (err?.message || err));
-          }
+          showBoxMessage("❌ Erro: " + (err?.message || err), true);
         } finally {
           if (btn) {
             btn.disabled = false;
@@ -2533,56 +2537,9 @@
         }
       };
 
-      const origDownloadArt = window.downloadGeneratedArt;
-      window.downloadGeneratedArt = async function() {
-        if (!window.__cfLastGeneratedDataUrl) {
-          if (typeof origDownloadArt === "function") return origDownloadArt();
-          if (typeof setStatus === "function") setStatus("Gere uma imagem primeiro antes de baixar.");
-          return;
-        }
-        const fmtSel = document.getElementById("artFormat");
-        const fmtRaw = fmtSel ? String(fmtSel.value || "png").toLowerCase() : "png";
-        const isJpg = fmtRaw.includes("jpg") || fmtRaw.includes("jpeg");
-        const ext = isJpg ? "jpg" : "png";
-        const mime = isJpg ? "image/jpeg" : "image/png";
-
-        const nameInput = document.getElementById("artFileName");
-        const baseName = (nameInput && nameInput.value.trim() ? nameInput.value.trim() : "arte-biobit")
-          .replace(/.(png|jpg|jpeg|webp|txt)$/i, "");
-        const fileName = baseName + "." + ext;
-
-        const img = new Image();
-        img.src = window.__cfLastGeneratedDataUrl;
-        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
-
-        const canvas = document.createElement("canvas");
-        canvas.width = img.naturalWidth || 1024;
-        canvas.height = img.naturalHeight || 1024;
-        const ctx = canvas.getContext("2d");
-        if (isJpg) {
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-        }
-        ctx.drawImage(img, 0, 0);
-
-        const outDataUrl = canvas.toDataURL(mime, 0.95);
-        const a = document.createElement("a");
-        a.href = outDataUrl;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-
-        if (typeof setStatus === "function") {
-          setStatus("Arquivo salvo: " + fileName);
-        }
-      };
-
-      const topBtn = document.getElementById("puterAuthBtn");
-      if (topBtn) {
-        topBtn.textContent = "⚡ Cloudflare AI Ativo";
-        topBtn.style.background = "#16a34a";
-        topBtn.style.color = "#ffffff";
+      const btn = document.getElementById("generateArtBtn");
+      if (btn) {
+        btn.setAttribute("onclick", "window.runArtGenerator()");
       }
     })();
     /* CLOUDFLARE_ART_OVERRIDE_END */
