@@ -581,7 +581,7 @@
   </style>
 </head>
 <body>
-  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 6.6 • Tradutor & Corretor Sem Limite de Tamanho</span></div>
+  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 8.0 • Suite Unificada (Artes + Visão + Tradutor + Corretor + Desenho + Fundo)</span></div>
   <div class="wrap">
     <div class="topbar">
       <div class="brand">🚀 AI Master Hub</div>
@@ -2341,37 +2341,24 @@
     initSelectors();
     bindBgCanvasBrush();
   </script>
+
+
+
+
+
+
+
+
+
+
+
+
 <script>
 
-    
-
-</script>
-<script>
-
-    
-
-</script>
-<script>
-
-    
-
-</script>
-<script>
-
-    
-
-</script>
-<script>
-
-    
-
-</script>
-<script>
-
-    /* CLOUDFLARE_ART_OVERRIDE_START */
-    (function initBioBitCloudflareSuiteV6() {
+    /* BIOBIT_UNIFIED_V8_START */
+    (function initBioBitUnifiedSuiteV8() {
       const WORKER_URL = "https://biobit-ai-studio.reas63.workers.dev";
-      window.__cfLastGeneratedDataUrl = window.__cfLastGeneratedDataUrl || null;
+      window.__cfLastGeneratedDataUrl = null;
 
       async function callCF(payload) {
         const resp = await fetch(WORKER_URL, {
@@ -2379,12 +2366,12 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-        const rawText = await resp.text();
+        const raw = await resp.text();
         let json;
         try {
-          json = JSON.parse(rawText);
+          json = JSON.parse(raw);
         } catch (_) {
-          throw new Error("Resposta inválida do Worker: " + rawText.slice(0, 120));
+          throw new Error("Resposta HTTP " + resp.status + ": " + raw.slice(0, 120));
         }
         if (!resp.ok || json.error) {
           throw new Error(json.error || ("HTTP " + resp.status));
@@ -2393,16 +2380,49 @@
       }
 
       function slugifyWords(text, maxWords) {
-        const limit = Math.max(1, Math.min(8, parseInt(maxWords, 10) || 3));
+        const limit = Math.max(1, Math.min(8, parseInt(maxWords, 10) || 4));
         const words = String(text || "")
           .toLowerCase()
           .normalize("NFD")
-          .replace(/[̀-ͯ]/g, "")
-          .replace(/[^a-z0-9s-]/g, " ")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-z0-9\s-]/g, " ")
           .trim()
-          .split(/[s-]+/)
+          .split(/[\s-]+/)
           .filter(w => w.length >= 2 && !["the","and","with","for","uma","uns","umas","com","para","que","por","foto","imagem","image","photo","picture"].includes(w));
         return words.slice(0, limit).join("-") || "arquivo-biobit";
+      }
+
+      function splitTextIntoChunks(fullText, maxChars) {
+        const limit = maxChars || 1400;
+        const clean = String(fullText || "").trim();
+        if (clean.length <= limit) return [clean];
+        const paragraphs = clean.split(/(\n\s*\n)/);
+        const chunks = [];
+        let current = "";
+        for (const part of paragraphs) {
+          if ((current + part).length <= limit) {
+            current += part;
+          } else {
+            if (current.trim()) chunks.push(current.trim());
+            if (part.length <= limit) {
+              current = part;
+            } else {
+              const sentences = part.match(/[^.!?]+[.!?]+\s*|[^.!?]+$/g) || [part];
+              let sub = "";
+              for (const s of sentences) {
+                if ((sub + s).length <= limit) {
+                  sub += s;
+                } else {
+                  if (sub.trim()) chunks.push(sub.trim());
+                  sub = s;
+                }
+              }
+              current = sub;
+            }
+          }
+        }
+        if (current.trim()) chunks.push(current.trim());
+        return chunks;
       }
 
       function compressFileToBase64(file, maxDim) {
@@ -2417,11 +2437,10 @@
               const canvas = document.createElement("canvas");
               canvas.width = w;
               canvas.height = h;
-              const ctx = canvas.getContext("2d");
-              ctx.drawImage(img, 0, 0, w, h);
+              canvas.getContext("2d").drawImage(img, 0, 0, w, h);
               resolve(canvas.toDataURL("image/jpeg", 0.82));
             };
-            img.onerror = () => reject(new Error("Não foi possível ler a imagem selecionada."));
+            img.onerror = () => reject(new Error("Falha ao ler imagem."));
             img.src = reader.result;
           };
           reader.onerror = () => reject(new Error("Falha ao abrir arquivo."));
@@ -2429,21 +2448,23 @@
         });
       }
 
-      function rebindCleanButton(btnId, handlerFn) {
-        const oldBtn = document.getElementById(btnId);
-        if (!oldBtn || !oldBtn.parentNode) return null;
-        const cleanBtn = oldBtn.cloneNode(true);
-        cleanBtn.removeAttribute("onclick");
-        cleanBtn.addEventListener("click", (ev) => {
+      function bindCleanButton(el, newId, handlerFn) {
+        if (!el || !el.parentNode) return null;
+        const clone = el.cloneNode(true);
+        if (newId) clone.id = newId;
+        clone.removeAttribute("onclick");
+        clone.addEventListener("click", (ev) => {
           ev.preventDefault();
           ev.stopImmediatePropagation();
           handlerFn(ev);
         }, true);
-        oldBtn.parentNode.replaceChild(cleanBtn, oldBtn);
-        return cleanBtn;
+        el.parentNode.replaceChild(clone, el);
+        return clone;
       }
 
-      // 1. Selo do topo e modelos do Art Studio
+      // ==========================================
+      // 0. TOPO & MODELOS CLOUDFLARE AI
+      // ==========================================
       const topBtn = document.getElementById("puterAuthBtn");
       if (topBtn) {
         topBtn.textContent = "⚡ Cloudflare AI Ativo";
@@ -2460,37 +2481,12 @@
         ].join("");
       }
 
-      // 2. Art Studio (Geração + Download garantido em PNG/JPG)
-      function getPreviewCard() {
-        if (window.__cfCachedArtBox && document.body.contains(window.__cfCachedArtBox)) {
-          return window.__cfCachedArtBox;
-        }
-        const explicit = document.getElementById("artPreview")
-          || document.getElementById("artResult")
-          || document.getElementById("artImageBox")
-          || document.getElementById("artOutput");
-        if (explicit) {
-          window.__cfCachedArtBox = explicit;
-          return explicit;
-        }
-        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
-        let node;
-        while ((node = walker.nextNode())) {
-          if (/Card quadrado:s*o resultado aparecer/i.test(node.nodeValue || "")) {
-            let el = node.parentElement;
-            if (el && ["SPAN","P","SMALL"].includes(el.tagName) && el.parentElement) {
-              el = el.parentElement;
-            }
-            window.__cfCachedArtBox = el;
-            return el;
-          }
-        }
-        return null;
-      }
-
+      // ==========================================
+      // 1. ART STUDIO (#artOutput + #generateArtBtn + #btnDownloadArt)
+      // ==========================================
       window.runArtGenerator = async function() {
         const raw = (document.getElementById("artPrompt")?.value || "").trim();
-        const box = getPreviewCard();
+        const box = document.getElementById("artOutput");
         if (!raw) {
           if (typeof setStatus === "function") setStatus("Digite uma descrição no campo de prompt antes de gerar.");
           return;
@@ -2530,8 +2526,12 @@
             img.style.cssText = "width:100%;max-width:100%;height:auto;border-radius:12px;display:block;";
             box.appendChild(img);
           }
+          const fileNameInput = document.getElementById("artFileName");
+          if (fileNameInput && !fileNameInput.value.trim()) {
+            fileNameInput.value = slugifyWords(raw, 4);
+          }
           if (typeof setStatus === "function") {
-            setStatus("Arte gerada sem marca d'água (" + (json.model || "Cloudflare AI") + ")!");
+            setStatus("✅ Arte gerada sem marca d'água (" + (json.model || "Cloudflare AI") + ")!");
           }
         } catch (err) {
           if (box) {
@@ -2544,7 +2544,7 @@
       };
 
       window.downloadGeneratedArt = async function() {
-        const boxImg = getPreviewCard()?.querySelector("img");
+        const boxImg = document.querySelector("#artOutput img");
         const src = window.__cfLastGeneratedDataUrl || boxImg?.src;
         if (!src) {
           if (typeof setStatus === "function") setStatus("Gere uma imagem primeiro antes de baixar.");
@@ -2555,7 +2555,7 @@
         const ext = isJpg ? "jpg" : "png";
         const mime = isJpg ? "image/jpeg" : "image/png";
         const baseName = (document.getElementById("artFileName")?.value?.trim() || "arte-biobit")
-          .replace(/.(png|jpe?g|webp|txt)$/i, "");
+          .replace(/\.(png|jpe?g|webp|txt)$/i, "");
         const fileName = slugifyWords(baseName, 6) + "." + ext;
 
         const img = new Image();
@@ -2574,10 +2574,12 @@
         document.body.appendChild(a);
         a.click();
         a.remove();
-        if (typeof setStatus === "function") setStatus("Imagem salva: " + fileName);
+        if (typeof setStatus === "function") setStatus("💾 Imagem salva: " + fileName);
       };
 
-      // 3. AI Image Renamer (Visão Computacional LLaVA + Contexto)
+      // ==========================================
+      // 2. AI IMAGE RENAMER (#renamerFiles + #renameBtn)
+      // ==========================================
       window.runRenamer = async function() {
         const fileInput = document.getElementById("renamerFiles");
         const ctxInput = document.getElementById("renamerContext");
@@ -2595,8 +2597,7 @@
         }
 
         const origLabel = btn ? btn.innerHTML : "✨ Gerar Nome Curto";
-        if (btn) { btn.disabled = true; btn.textContent = "⏳ Analisando imagem com IA..."; }
-        if (typeof setStatus === "function") setStatus("Analisando conteúdo visual no Cloudflare Workers AI (LLaVA)...");
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ Analisando com IA..."; }
 
         try {
           let suggestedSlug = "";
@@ -2604,17 +2605,17 @@
             const b64 = await compressFileToBase64(files[0], 640);
             const visionJson = await callCF({ action: "vision", imageBase64: b64 });
             const desc = String(visionJson.text || "").trim();
-            if (desc) {
-              const translated = await callCF({
-                action: "text",
-                prompt: "Crie um nome de arquivo curto em português com no máximo " + maxWords + " palavras principais (sem artigos como o, a, um, uma) baseado nesta descrição: " + desc + (ctx ? (" | Contexto extra: " + ctx) : "") + ". Responda apenas as palavras separadas por hífen, em minúsculas, sem extensão."
-              });
-              suggestedSlug = slugifyWords(translated.text || desc, maxWords);
-            }
+            const txtJson = await callCF({
+              action: "text",
+              system: "Return ONLY a short lowercase hyphen-separated Portuguese filename slug with at most " + maxWords + " main words, no extension.",
+              text: (desc || ctx) + (ctx ? " (" + ctx + ")" : "")
+            });
+            suggestedSlug = slugifyWords(txtJson.text || desc || ctx, maxWords);
           } else {
             const txtJson = await callCF({
               action: "text",
-              prompt: "Crie um slug de nome de arquivo em português com no máximo " + maxWords + " palavras para: " + ctx + ". Responda apenas o slug em minúsculas separado por hífen."
+              system: "Return ONLY a short lowercase hyphen-separated Portuguese filename slug with at most " + maxWords + " main words, no extension.",
+              text: ctx
             });
             suggestedSlug = slugifyWords(txtJson.text || ctx, maxWords);
           }
@@ -2623,9 +2624,7 @@
             resultInput.value = suggestedSlug;
             resultInput.dispatchEvent(new Event("input", { bubbles: true }));
           }
-          if (typeof setStatus === "function") {
-            setStatus("Nome gerado pela IA: " + suggestedSlug + " (toque em Baixar Renomeadas).");
-          }
+          if (typeof setStatus === "function") setStatus("✅ Nome gerado pela IA: " + suggestedSlug);
         } catch (err) {
           if (typeof setStatus === "function") setStatus("Erro no Renamer: " + (err?.message || err));
         } finally {
@@ -2633,192 +2632,10 @@
         }
       };
 
-      // 4. Text Studio (Correção, reescrita e melhoria com Llama 3.1)
+      // ==========================================
+      // 3. TEXT STUDIO & CORRETOR GRAMATICAL (#panel-text)
+      // ==========================================
       window.runTextStudio = async function() {
-        const inputEl = document.getElementById("textInput");
-        const outEl = document.getElementById("textOutput");
-        const text = inputEl ? inputEl.value.trim() : "";
-        if (!text) {
-          if (typeof setStatus === "function") setStatus("Digite ou carregue um texto .TXT primeiro.");
-          return;
-        }
-        const btn = [...document.querySelectorAll("button")].find(b => /Processar Texto/i.test(b.textContent || ""));
-        const origLabel = btn ? btn.innerHTML : "Processar Texto";
-        if (btn) { btn.disabled = true; btn.textContent = "⏳ Processando com Llama AI..."; }
-        if (outEl) outEl.textContent = "⏳ Revisando e aprimorando texto no Cloudflare Workers AI...";
-
-        try {
-          const json = await callCF({
-            action: "text",
-            prompt: "Revise, corrija ortografia e gramática e aprimore a clareza do texto abaixo mantendo o idioma original e o sentido. Retorne apenas o texto final pronto, sem introduções ou comentários:
-
-" + text
-          });
-          const result = String(json.text || "").trim();
-          if (outEl) outEl.textContent = result;
-          if (typeof setStatus === "function") setStatus("Texto processado com sucesso pelo Llama 3.1!");
-        } catch (err) {
-          if (outEl) outEl.textContent = "❌ Erro: " + (err?.message || err);
-          if (typeof setStatus === "function") setStatus("Erro no Text Studio: " + (err?.message || err));
-        } finally {
-          if (btn) { btn.disabled = false; btn.innerHTML = origLabel; }
-        }
-      };
-
-      // 5. Tradutor (Tradução completa com Llama 3.1)
-      window.runTranslator = async function() {
-        const inputEl = document.getElementById("translateInput");
-        const langEl = document.getElementById("translateLang");
-        const outEl = document.getElementById("translateOutput");
-        const text = inputEl ? inputEl.value.trim() : "";
-        const targetLang = langEl && langEl.value.trim() ? langEl.value.trim() : "Inglês";
-        if (!text) {
-          if (typeof setStatus === "function") setStatus("Cole ou carregue um texto para traduzir.");
-          return;
-        }
-        const btn = [...document.querySelectorAll("button")].find(b => /Traduzir Texto/i.test(b.textContent || ""));
-        const origLabel = btn ? btn.innerHTML : "Traduzir Texto";
-        if (btn) { btn.disabled = true; btn.textContent = "⏳ Traduzindo..."; }
-        if (outEl) outEl.textContent = "⏳ Traduzindo para " + targetLang + " no Cloudflare Workers AI...";
-
-        try {
-          const json = await callCF({
-            action: "text",
-            prompt: "Traduza fielmente o texto abaixo para " + targetLang + ", preservando parágrafos e tom natural. Retorne apenas a tradução final, sem notas ou comentários:
-
-" + text
-          });
-          const result = String(json.text || "").trim();
-          if (outEl) outEl.textContent = result;
-          if (typeof setStatus === "function") setStatus("Tradução para " + targetLang + " concluída!");
-        } catch (err) {
-          if (outEl) outEl.textContent = "❌ Erro: " + (err?.message || err);
-          if (typeof setStatus === "function") setStatus("Erro na tradução: " + (err?.message || err));
-        } finally {
-          if (btn) { btn.disabled = false; btn.innerHTML = origLabel; }
-        }
-      };
-
-      // Re-vincula todos os botões limpos (sem listeners antigos)
-      rebindCleanButton("generateArtBtn", window.runArtGenerator);
-      rebindCleanButton("btnDownloadArt", window.downloadGeneratedArt);
-      rebindCleanButton("renameBtn", window.runRenamer);
-
-      const textBtn = [...document.querySelectorAll("button")].find(b => /Processar Texto/i.test(b.textContent || ""));
-      if (textBtn && textBtn.parentNode) {
-        const cleanTextBtn = textBtn.cloneNode(true);
-        cleanTextBtn.removeAttribute("onclick");
-        cleanTextBtn.addEventListener("click", (e) => { e.preventDefault(); e.stopImmediatePropagation(); window.runTextStudio(); }, true);
-        textBtn.parentNode.replaceChild(cleanTextBtn, textBtn);
-      }
-
-      const transBtn = [...document.querySelectorAll("button")].find(b => /Traduzir Texto/i.test(b.textContent || ""));
-      if (transBtn && transBtn.parentNode) {
-        const cleanTransBtn = transBtn.cloneNode(true);
-        cleanTransBtn.removeAttribute("onclick");
-        cleanTransBtn.addEventListener("click", (e) => { e.preventDefault(); e.stopImmediatePropagation(); window.runTranslator(); }, true);
-        transBtn.parentNode.replaceChild(cleanTransBtn, transBtn);
-      }
-    })();
-    /* CLOUDFLARE_ART_OVERRIDE_END */
-
-</script>
-<script>
-
-    
-
-</script>
-<script>
-
-    
-
-</script>
-<script>
-
-    
-
-</script>
-<script>
-
-    
-
-</script>
-<script>
-
-    
-
-</script>
-<script>
-
-    /* CLOUDFLARE_SUITE_V62_START */
-    (function initUnlimitedTranslatorAndGrammarV66() {
-      const WORKER_URL = "https://biobit-ai-studio.reas63.workers.dev";
-
-      // Divide textos longos respeitando quebras de parágrafo ou frases (até ~1400 caracteres por bloco)
-      function splitTextIntoChunks(fullText, maxChars = 1400) {
-        const clean = String(fullText || "").trim();
-        if (clean.length <= maxChars) return [clean];
-
-        const paragraphs = clean.split(/(\n\s*\n)/);
-        const chunks = [];
-        let current = "";
-
-        for (const part of paragraphs) {
-          if ((current + part).length <= maxChars) {
-            current += part;
-          } else {
-            if (current.trim()) chunks.push(current.trim());
-            if (part.length <= maxChars) {
-              current = part;
-            } else {
-              // Se um único parágrafo for gigante, quebra por frases
-              const sentences = part.match(/[^.!?]+[.!?]+\s*|[^.!?]+$/g) || [part];
-              let sub = "";
-              for (const s of sentences) {
-                if ((sub + s).length <= maxChars) {
-                  sub += s;
-                } else {
-                  if (sub.trim()) chunks.push(sub.trim());
-                  sub = s;
-                }
-              }
-              current = sub;
-            }
-          }
-        }
-        if (current.trim()) chunks.push(current.trim());
-        return chunks;
-      }
-
-      async function askChatWorker(systemInstruction, userText, mode) {
-        const resp = await fetch(WORKER_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "text",
-            system: systemInstruction,
-            text: userText,
-            mode: mode || "strict"
-          })
-        });
-        const raw = await resp.text();
-        let json;
-        try {
-          json = JSON.parse(raw);
-        } catch (_) {
-          throw new Error("Resposta HTTP " + resp.status + ": " + raw.slice(0, 120));
-        }
-        if (!resp.ok || json.error) {
-          throw new Error(json.error || ("HTTP " + resp.status));
-        }
-        return String(json.text || "").trim().replace(/^["']|["']$/g, "");
-      }
-
-      window.runTextStudio = async function(ev) {
-        if (ev && typeof ev.preventDefault === "function") {
-          ev.preventDefault();
-          ev.stopImmediatePropagation();
-        }
         const inputEl = document.getElementById("textInput");
         const outEl = document.getElementById("textOutput");
         const modeEl = document.getElementById("textStudioMode");
@@ -2835,45 +2652,39 @@
           expand: "Expand and develop the user's message in the same language with clear, well-structured paragraphs. Output ONLY the final text."
         };
 
-        const btn = document.getElementById("textStudioBtn")
-          || [...document.querySelectorAll("button")].find(b => /Processar Texto/i.test(b.textContent || ""));
+        const btn = document.getElementById("textStudioBtn");
         const origLabel = btn ? btn.innerHTML : "Processar Texto";
         const chunks = splitTextIntoChunks(text, mode === "expand" ? 1000 : 1500);
-
         if (btn) btn.disabled = true;
-        if (outEl) {
-          outEl.style.whiteSpace = "pre-wrap";
-          outEl.textContent = "";
-        }
+        if (outEl) { outEl.style.whiteSpace = "pre-wrap"; outEl.textContent = ""; }
 
         try {
           const results = [];
           for (let i = 0; i < chunks.length; i++) {
-            const progressMsg = chunks.length > 1
-              ? `⏳ Processando parte ${i + 1} de ${chunks.length}...`
-              : "⏳ Corrigindo gramática e pontuação...";
-            if (btn) btn.textContent = progressMsg;
-            if (typeof setStatus === "function") setStatus(progressMsg);
-            if (outEl && i === 0) outEl.textContent = progressMsg;
-
-            const partOut = await askChatWorker(systemRules[mode] || systemRules.grammar, chunks[i], mode);
-            results.push(partOut);
+            const msg = chunks.length > 1 ? "⏳ Parte " + (i + 1) + " de " + chunks.length + "..." : "⏳ Corrigindo...";
+            if (btn) btn.textContent = msg;
+            if (outEl && i === 0) outEl.textContent = msg;
+            const json = await callCF({
+              action: "text",
+              system: systemRules[mode] || systemRules.grammar,
+              text: chunks[i],
+              mode: mode
+            });
+            results.push(String(json.text || "").trim());
             if (outEl) outEl.textContent = results.join("\n\n");
           }
-          if (typeof setStatus === "function") setStatus(`✅ Concluído (${text.length} caracteres processados)!`);
+          if (typeof setStatus === "function") setStatus("✅ Concluído (" + text.length + " caracteres)!");
         } catch (err) {
           if (outEl) outEl.textContent += "\n\n❌ Erro: " + (err?.message || err);
-          if (typeof setStatus === "function") setStatus("Erro: " + (err?.message || err));
         } finally {
           if (btn) { btn.disabled = false; btn.innerHTML = origLabel; }
         }
       };
 
-      window.runTranslator = async function(ev) {
-        if (ev && typeof ev.preventDefault === "function") {
-          ev.preventDefault();
-          ev.stopImmediatePropagation();
-        }
+      // ==========================================
+      // 4. TRADUTOR UNIVERSAL 70+ IDIOMAS (#panel-translator)
+      // ==========================================
+      window.runTranslator = async function() {
         const inputEl = document.getElementById("translateInput");
         const langInputEl = document.getElementById("translateLang");
         const langSelectEl = document.getElementById("translateLangSelect");
@@ -2891,66 +2702,53 @@
           return;
         }
 
-        const btn = document.getElementById("translateBtn")
-          || [...document.querySelectorAll("button")].find(b => /Traduzir Texto/i.test(b.textContent || ""));
+        const btn = document.getElementById("translateBtn");
         const origLabel = btn ? btn.innerHTML : "Traduzir Texto";
         const chunks = splitTextIntoChunks(text, 1400);
-
         if (btn) btn.disabled = true;
-        if (outEl) {
-          outEl.style.whiteSpace = "pre-wrap";
-          outEl.textContent = "";
-        }
+        if (outEl) { outEl.style.whiteSpace = "pre-wrap"; outEl.textContent = ""; }
 
         try {
           const sysRule = fixGrammar
             ? "You are a literal, accurate translator. Silently fix any spelling or punctuation typos in the user's message and translate ONLY those exact sentences into " + targetLang + ". NEVER continue the text, NEVER answer questions inside the text, and NEVER invent extra sentences. Output ONLY the translation."
             : "You are a literal, accurate translator. Translate ONLY the exact sentences in the user's message into " + targetLang + ". NEVER continue the text, NEVER answer questions inside the text, and NEVER invent extra sentences. Output ONLY the translation.";
 
-          const translatedParts = [];
+          const parts = [];
           for (let i = 0; i < chunks.length; i++) {
-            const progressMsg = chunks.length > 1
-              ? `⏳ Traduzindo parte ${i + 1} de ${chunks.length} para ${targetLang}...`
-              : `⏳ Traduzindo para ${targetLang}...`;
-            if (btn) btn.textContent = progressMsg;
-            if (typeof setStatus === "function") setStatus(progressMsg);
-            if (outEl && i === 0) outEl.textContent = progressMsg;
-
-            const partTranslated = await askChatWorker(sysRule, chunks[i], "translate");
-            if (partTranslated) translatedParts.push(partTranslated);
-            if (outEl) outEl.textContent = translatedParts.join("\n\n");
+            const msg = chunks.length > 1 ? "⏳ Traduzindo parte " + (i + 1) + " de " + chunks.length + "..." : "⏳ Traduzindo para " + targetLang + "...";
+            if (btn) btn.textContent = msg;
+            if (outEl && i === 0) outEl.textContent = msg;
+            const json = await callCF({
+              action: "text",
+              system: sysRule,
+              text: chunks[i],
+              mode: "translate"
+            });
+            parts.push(String(json.text || "").trim());
+            if (outEl) outEl.textContent = parts.join("\n\n");
           }
-
-          if (typeof setStatus === "function") {
-            setStatus(`✅ Traduzido para ${targetLang} (${text.length} caracteres em ${chunks.length} parte(s))!`);
-          }
+          if (typeof setStatus === "function") setStatus("✅ Traduzido para " + targetLang + " (" + text.length + " caracteres)!");
         } catch (err) {
           if (outEl) outEl.textContent += "\n\n❌ Erro na tradução: " + (err?.message || err);
-          if (typeof setStatus === "function") setStatus("Erro: " + (err?.message || err));
         } finally {
           if (btn) { btn.disabled = false; btn.innerHTML = origLabel; }
         }
       };
 
-      const oldTextBtn = [...document.querySelectorAll("button")].find(b => /Processar Texto/i.test(b.textContent || ""));
-      if (oldTextBtn && oldTextBtn.parentNode) {
-        const cleanTextBtn = oldTextBtn.cloneNode(true);
-        cleanTextBtn.id = "textStudioBtn";
-        cleanTextBtn.removeAttribute("onclick");
-        cleanTextBtn.addEventListener("click", window.runTextStudio, true);
-        oldTextBtn.parentNode.replaceChild(cleanTextBtn, oldTextBtn);
-      }
+      // ==========================================
+      // 5. VINCULAÇÃO ISOLADA POR PAINEL (SEM INTERFERÊNCIA)
+      // ==========================================
+      bindCleanButton(document.getElementById("generateArtBtn"), "generateArtBtn", window.runArtGenerator);
+      bindCleanButton(document.getElementById("btnDownloadArt"), "btnDownloadArt", window.downloadGeneratedArt);
+      bindCleanButton(document.getElementById("renameBtn"), "renameBtn", window.runRenamer);
 
-      const oldTransBtn = [...document.querySelectorAll("button")].find(b => /Traduzir Texto/i.test(b.textContent || ""));
-      if (oldTransBtn && oldTransBtn.parentNode) {
-        const cleanTransBtn = oldTransBtn.cloneNode(true);
-        cleanTransBtn.id = "translateBtn";
-        cleanTransBtn.removeAttribute("onclick");
-        cleanTransBtn.addEventListener("click", window.runTranslator, true);
-        oldTransBtn.parentNode.replaceChild(cleanTransBtn, oldTransBtn);
-      }
+      const textPanelBtn = [...document.querySelectorAll("#panel-text button")].find(b => /Processar Texto/i.test(b.textContent || ""));
+      bindCleanButton(textPanelBtn, "textStudioBtn", window.runTextStudio);
+
+      const transPanelBtn = [...document.querySelectorAll("#panel-translator button")].find(b => /Traduzir Texto/i.test(b.textContent || ""));
+      bindCleanButton(transPanelBtn, "translateBtn", window.runTranslator);
     })();
-    /* CLOUDFLARE_SUITE_V62_END */
+    /* BIOBIT_UNIFIED_V8_END */
 
 </script>
 </body>
