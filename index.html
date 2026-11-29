@@ -581,7 +581,7 @@
   </style>
 </head>
 <body>
-  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 5.0 • Cloudflare Workers AI (FLUX + SDXL + LLaVA + Llama)</span></div>
+  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 5.1 • Cloudflare Workers AI (FLUX + SDXL + LLaVA + Llama)</span></div>
   <div class="wrap">
     <div class="topbar">
       <div class="brand">🚀 AI Master Hub</div>
@@ -2321,5 +2321,129 @@
     initSelectors();
     bindBgCanvasBrush();
   </script>
+<script>
+
+    /* CLOUDFLARE_FULL_WIRING_START */
+    (function wireCloudflareMasterHub() {
+      // 1. Atualiza o botão do topo para indicar conexão direta com Cloudflare Workers AI
+      window.connectPuter = function() {
+        const btn = document.getElementById("puterAuthBtn");
+        if (btn) {
+          btn.textContent = "⚡ Cloudflare AI Ativo";
+          btn.style.background = "#16a34a";
+          btn.style.color = "#ffffff";
+        }
+        if (typeof setStatus === "function") {
+          setStatus("Conectado ao Cloudflare Workers AI gratuito (sem login e sem marca d'água).");
+        }
+      };
+
+      // 2. Intercepta callTxt2Img para gerar imagens via FLUX.1 Schnell ou SDXL HD
+      window.callTxt2Img = async function(prompt) {
+        const modelSel = document.getElementById("artModel");
+        const modelVal = modelSel ? String(modelSel.value || "").toLowerCase() : "";
+        const isHd = modelVal.includes("hd") || modelVal.includes("xl") || modelVal.includes("sdxl") || modelVal.includes("dall") || modelVal.includes("pro");
+        const dataURI = await window.generateArtWithCloudflare(prompt, isHd ? "hd" : "fast");
+        const img = new Image();
+        img.src = dataURI;
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = () => reject(new Error("Falha ao decodificar imagem gerada."));
+        });
+        return img;
+      };
+
+      // 3. Conecta o Renamer para descrever o conteúdo real da imagem via LLaVA Vision
+      const origGenerateSmartSlug = window.generateSmartSlug;
+      window.generateSmartSlug = async function(fileOrDataUrl, contextHint, wordCount) {
+        try {
+          let dataUrl = typeof fileOrDataUrl === "string" ? fileOrDataUrl : null;
+          if (!dataUrl && fileOrDataUrl && typeof fileToDataUrl === "function") {
+            dataUrl = await fileToDataUrl(fileOrDataUrl);
+          }
+          if (dataUrl && typeof window.describeImageWithCloudflare === "function") {
+            const rawDesc = await window.describeImageWithCloudflare(dataUrl);
+            if (rawDesc) {
+              const limit = Math.max(1, Math.min(8, parseInt(wordCount, 10) || 3));
+              const clean = typeof sanitizeDescriptiveSlug === "function"
+                ? sanitizeDescriptiveSlug(rawDesc, limit)
+                : rawDesc.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").split("-").slice(0, limit).join("-");
+              if (clean && clean.length >= 3) return clean;
+            }
+          }
+        } catch (e) {
+          console.warn("Fallback no Renamer:", e);
+        }
+        return typeof origGenerateSmartSlug === "function"
+          ? origGenerateSmartSlug(fileOrDataUrl, contextHint, wordCount)
+          : "imagem-biobit";
+      };
+
+      // 4. Conecta o Text Studio ao Llama 3.1 no Cloudflare Workers AI
+      window.runTextStudio = async function() {
+        const inputEl = document.getElementById("textInput");
+        const outEl = document.getElementById("textOutput");
+        const text = inputEl ? inputEl.value.trim() : "";
+        if (!text) {
+          if (typeof setStatus === "function") setStatus("Digite ou carregue um texto primeiro.");
+          return;
+        }
+        try {
+          if (typeof setStatus === "function") setStatus("Processando texto no Cloudflare Workers AI...");
+          const res = await window.generateTextWithCloudflare(
+            "Melhore, corrija a gramática e deixe bem escrito em português o seguinte texto (retorne apenas o texto final, sem comentários):
+
+" + text
+          );
+          if (outEl) {
+            if ("value" in outEl) outEl.value = res;
+            else outEl.textContent = res;
+          }
+          if (typeof setStatus === "function") setStatus("Texto processado com sucesso!");
+        } catch (err) {
+          if (typeof setStatus === "function") setStatus("Erro no Text Studio: " + err.message);
+        }
+      };
+
+      // 5. Conecta o Tradutor ao Llama 3.1 no Cloudflare Workers AI
+      window.runTranslator = async function() {
+        const inputEl = document.getElementById("translateInput");
+        const langEl = document.getElementById("translateLang");
+        const outEl = document.getElementById("translateOutput");
+        const text = inputEl ? inputEl.value.trim() : "";
+        const targetLang = langEl && langEl.value.trim() ? langEl.value.trim() : "Inglês";
+        if (!text) {
+          if (typeof setStatus === "function") setStatus("Cole ou carregue um texto para traduzir.");
+          return;
+        }
+        try {
+          if (typeof setStatus === "function") setStatus("Traduzindo para " + targetLang + " via Cloudflare Workers AI...");
+          const res = await window.generateTextWithCloudflare(
+            "Traduza o texto abaixo para " + targetLang + ". Retorne apenas a tradução fiel, sem explicações extras:
+
+" + text
+          );
+          if (outEl) {
+            if ("value" in outEl) outEl.value = res;
+            else outEl.textContent = res;
+          }
+          if (typeof setStatus === "function") setStatus("Tradução para " + targetLang + " concluída!");
+        } catch (err) {
+          if (typeof setStatus === "function") setStatus("Erro na tradução: " + err.message);
+        }
+      };
+
+      window.addEventListener("DOMContentLoaded", () => {
+        const btn = document.getElementById("puterAuthBtn");
+        if (btn) {
+          btn.textContent = "⚡ Cloudflare AI Ativo";
+          btn.style.background = "#16a34a";
+          btn.style.color = "#ffffff";
+        }
+      });
+    })();
+    /* CLOUDFLARE_FULL_WIRING_END */
+
+</script>
 </body>
 </html>
