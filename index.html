@@ -581,7 +581,7 @@
   </style>
 </head>
 <body>
-  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 6.1 • Tradutor Universal + Suite Cloudflare AI</span></div>
+  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 6.2 • Tradutor 70+ Idiomas + Corretor Gramatical IA</span></div>
   <div class="wrap">
     <div class="topbar">
       <div class="brand">🚀 AI Master Hub</div>
@@ -642,7 +642,18 @@
       <input type="text" id="textFileName" placeholder="Ex: artigo-rotina-matinal" />
 
       <label for="textInput">Texto de entrada</label>
-      <textarea id="textInput" placeholder="Digite ou cole seu rascunho para escrever ou corrigir..."></textarea>
+      
+  <div style="margin-bottom:8px;">
+    <label style="display:block;font-size:13px;font-weight:700;color:#334155;margin-bottom:4px;">Modo do Corretor Gramatical &amp; IA</label>
+    <select id="textStudioMode" style="width:100%;padding:10px;border-radius:8px;border:1px solid #cbd5e1;font-size:14px;background:#ffffff;color:#0f172a;">
+      <option value="grammar" selected>✅ Corretor Gramatical (Ortografia, Acentuação e Pontuação)</option>
+      <option value="rewrite">✨ Reescrever Melhor (Mais Claro, Fluido e Profissional)</option>
+      <option value="summarize">📝 Resumir Texto (Pontos Principais)</option>
+      <option value="expand">🚀 Expandir e Enriquecer Texto</option>
+    </select>
+  </div>
+  <textarea id="textInput"
+ placeholder="Digite ou cole seu rascunho para escrever ou corrigir..."></textarea>
 
       <button type="button" class="btn-primary" style="background:#2563eb;" onclick="runTextStudio()">Processar Texto</button>
 
@@ -664,7 +675,16 @@
       </div>
 
       <label for="translateLang">Idioma de destino</label>
-      <input type="text" id="translateLang" value="Inglês" />
+      
+  <select id="translateLangSelect" onchange="if(this.value!=='__custom__'){document.getElementById('translateLang').value=this.value;}else{document.getElementById('translateLang').value='';document.getElementById('translateLang').focus();}" style="width:100%;padding:10px;border-radius:8px;border:1px solid #cbd5e1;font-size:14px;background:#ffffff;color:#0f172a;margin-bottom:6px;">
+    <option value="English">🌍 Inglês (English)</option><option value="Portuguese">🌍 Português (Brasil / Portugal)</option><option value="Spanish">🌍 Espanhol (Español)</option><option value="French">🌍 Francês (Français)</option><option value="German">🌍 Alemão (Deutsch)</option><option value="Italian">🌍 Italiano (Italiano)</option><option value="Japanese">🌍 Japonês (日本語)</option><option value="Simplified Chinese">🌍 Chinês Simplificado (简体中文)</option><option value="Traditional Chinese">🌍 Chinês Tradicional (繁體中文)</option><option value="Korean">🌍 Coreano (한국어)</option><option value="Arabic">🌍 Árabe (العربية)</option><option value="Russian">🌍 Russo (Русский)</option><option value="Hindi">🌍 Hindi (हिन्दी)</option><option value="Bengali">🌍 Bengali (বাংলা)</option><option value="Urdu">🌍 Urdu (اردو)</option><option value="Indonesian">🌍 Indonésio (Bahasa Indonesia)</option><option value="Malay">🌍 Malaio (Bahasa Melayu)</option><option value="Turkish">🌍 Turco (Türkçe)</option><option value="Vietnamese">🌍 Vietnamita (Tiếng Việt)</option><option value="Thai">🌍 Tailandês (ไทย)</option><option value="Tagalog">🌍 Filipino / Tagalo (Tagalog)</option><option value="Dutch">🌍 Holandês (Nederlands)</option><option value="Polish">🌍 Polonês (Polski)</option><option value="Ukrainian">🌍 Ucraniano (Українська)</option><option value="Greek">🌍 Grego (Ελληνικά)</option><option value="Hebrew">🌍 Hebraico (עברית)</option><option value="Persian">🌍 Persa / Farsi (فارسی)</option><option value="Swedish">🌍 Sueco (Svenska)</option><option value="Norwegian">🌍 Norueguês (Norsk)</option><option value="Danish">🌍 Dinamarquês (Dansk)</option><option value="Finnish">🌍 Finlandês (Suomi)</option><option value="Czech">🌍 Tcheco (Čeština)</option><option value="Slovak">🌍 Eslovaco (Slovenčina)</option><option value="Hungarian">🌍 Húngaro (Magyar)</option><option value="Romanian">🌍 Romeno (Română)</option><option value="Bulgarian">🌍 Búlgaro (Български)</option><option value="Croatian">🌍 Croata (Hrvatski)</option><option value="Serbian">🌍 Sérvio (Српски)</option><option value="Catalan">🌍 Catalão (Català)</option><option value="Galician">🌍 Galego (Galego)</option><option value="Basque">🌍 Basco (Euskara)</option><option value="Irish">🌍 Irlandês (Gaeilge)</option><option value="Icelandic">🌍 Islandês (Íslenska)</option><option value="Swahili">🌍 Suaíli (Kiswahili)</option><option value="Yoruba">🌍 Iorubá (Yorùbá)</option><option value="Zulu">🌍 Zulu (isiZulu)</option><option value="Afrikaans">🌍 Africâner (Afrikaans)</option><option value="Amharic">🌍 Amárico (አማርኛ)</option><option value="Hausa">🌍 Hauçá (Hausa)</option><option value="Tamil">🌍 Tâmil (தமிழ்)</option><option value="Telugu">🌍 Telugu (తెలుగు)</option><option value="Marathi">🌍 Marata (मराठी)</option><option value="Gujarati">🌍 Guzerate (ગુજરાતી)</option><option value="Kannada">🌍 Canarês (ಕನ್ನಡ)</option><option value="Malayalam">🌍 Malaiala (മലയാളം)</option><option value="Burmese">🌍 Birmanês (မြန်မာ)</option><option value="Khmer">🌍 Khmer (ខ្មែរ)</option><option value="Lao">🌍 Laosiano (ລາວ)</option><option value="Nepali">🌍 Nepalês (नेपाली)</option><option value="Sinhala">🌍 Cingalês (සිංහල)</option><option value="Mongolian">🌍 Mongol (Монгол)</option><option value="Kazakh">🌍 Cazaque (Қазақша)</option><option value="Uzbek">🌍 Uzbeque (Oʻzbekcha)</option><option value="Georgian">🌍 Georgiano (ქართული)</option><option value="Armenian">🌍 Armênio (Հայերեն)</option><option value="Latin">🌍 Latim (Latina)</option><option value="Esperanto">🌍 Esperanto (Esperanto)</option><option value="Guarani">🌍 Guarani (Avañeẽ)</option><option value="Quechua">🌍 Quéchua (Runasimi)</option><option value="__custom__">✍️ Outro idioma do mundo (digitar abaixo)...</option>
+  </select>
+  <input type="text" id="translateLang" value="English" placeholder="Ou digite qualquer idioma do mundo (ex: Havaiano, Maori, Crioulo...)" />
+  <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#334155;margin-top:6px;cursor:pointer;">
+    <input type="checkbox" id="translateAutoGrammar" checked style="width:16px;height:16px;margin:0;" />
+    <span>✨ Corrigir gramática e pontuação automaticamente antes de traduzir</span>
+  </label>
+
 
       <label for="translateFileName">Nome do arquivo traduzido (gerado automaticamente ou editável)</label>
       <input type="text" id="translateFileName" placeholder="Ex: traducao-ingles-capitulo-um" />
@@ -2705,128 +2725,69 @@
 </script>
 <script>
 
-    /* CLOUDFLARE_TRANSLATOR_V61_START */
-    (function upgradeUniversalTranslatorV61() {
+    
+
+</script>
+<script>
+
+    /* CLOUDFLARE_SUITE_V62_START */
+    (function initTranslatorAndGrammarV62() {
       const WORKER_URL = "https://biobit-ai-studio.reas63.workers.dev";
 
-      const WORLD_LANGUAGES = [
-        ["Inglês (English)", "English"],
-        ["Português (Brasil / Portugal)", "Portuguese"],
-        ["Espanhol (Español)", "Spanish"],
-        ["Francês (Français)", "French"],
-        ["Alemão (Deutsch)", "German"],
-        ["Italiano (Italiano)", "Italian"],
-        ["Japonês (日本語)", "Japanese"],
-        ["Chinês Simplificado (简体中文)", "Simplified Chinese"],
-        ["Chinês Tradicional (繁體中文)", "Traditional Chinese"],
-        ["Coreano (한국어)", "Korean"],
-        ["Árabe (العربية)", "Arabic"],
-        ["Russo (Русский)", "Russian"],
-        ["Hindi (हिन्दी)", "Hindi"],
-        ["Bengali (বাংলা)", "Bengali"],
-        ["Urdu (اردو)", "Urdu"],
-        ["Punjabi (ਪੰਜਾਬੀ)", "Punjabi"],
-        ["Indonésio (Bahasa Indonesia)", "Indonesian"],
-        ["Malaio (Bahasa Melayu)", "Malay"],
-        ["Turco (Türkçe)", "Turkish"],
-        ["Vietnamita (Tiếng Việt)", "Vietnamese"],
-        ["Tailandês (ไทย)", "Thai"],
-        ["Filipino / Tagalo (Tagalog)", "Tagalog"],
-        ["Holandês (Nederlands)", "Dutch"],
-        ["Polonês (Polski)", "Polish"],
-        ["Ucraniano (Українська)", "Ukrainian"],
-        ["Grego (Ελληνικά)", "Greek"],
-        ["Hebraico (עברית)", "Hebrew"],
-        ["Persa / Farsi (فارسی)", "Persian"],
-        ["Sueco (Svenska)", "Swedish"],
-        ["Norueguês (Norsk)", "Norwegian"],
-        ["Dinamarquês (Dansk)", "Danish"],
-        ["Finlandês (Suomi)", "Finnish"],
-        ["Tcheco (Čeština)", "Czech"],
-        ["Eslovaco (Slovenčina)", "Slovak"],
-        ["Húngaro (Magyar)", "Hungarian"],
-        ["Romeno (Română)", "Romanian"],
-        ["Búlgaro (Български)", "Bulgarian"],
-        ["Croata (Hrvatski)", "Croatian"],
-        ["Sérvio (Српски)", "Serbian"],
-        ["Catalão (Català)", "Catalan"],
-        ["Galego (Galego)", "Galician"],
-        ["Basco (Euskara)", "Basque"],
-        ["Irlandês (Gaeilge)", "Irish"],
-        ["Islandês (Íslenska)", "Icelandic"],
-        ["Suaíli (Kiswahili)", "Swahili"],
-        ["Iorubá (Yorùbá)", "Yoruba"],
-        ["Zulu (isiZulu)", "Zulu"],
-        ["Africâner (Afrikaans)", "Afrikaans"],
-        ["Amárico (አማርኛ)", "Amharic"],
-        ["Hauçá (Hausa)", "Hausa"],
-        ["Tâmil (தமிழ்)", "Tamil"],
-        ["Telugu (తెలుగు)", "Telugu"],
-        ["Marata (मराठी)", "Marathi"],
-        ["Guzerate (ગુજરાતી)", "Gujarati"],
-        ["Canarês (ಕನ್ನಡ)", "Kannada"],
-        ["Malaiala (മലയാളം)", "Malayalam"],
-        ["Birmanês (မြန်မာ)", "Burmese"],
-        ["Khmer (ខ្មែរ)", "Khmer"],
-        ["Laosiano (ລາວ)", "Lao"],
-        ["Nepalês (नेपाली)", "Nepali"],
-        ["Cingalês (සිංහල)", "Sinhala"],
-        ["Mongol (Монгол)", "Mongolian"],
-        ["Cazaque (Қазақша)", "Kazakh"],
-        ["Uzbeque (Oʻzbekcha)", "Uzbek"],
-        ["Georgiano (ქართული)", "Georgian"],
-        ["Armênio (Հայերեն)", "Armenian"],
-        ["Latim (Latina)", "Latin"],
-        ["Esperanto (Esperanto)", "Esperanto"],
-        ["Guarani (Avañeẽ)", "Guarani"],
-        ["Quéchua (Runasimi)", "Quechua"]
-      ];
-
-      function setupLanguageSelector() {
-        const oldInput = document.getElementById("translateLang");
-        if (!oldInput || !oldInput.parentNode) return;
-
-        // Cria seletor rápido com todos os idiomas + campo livre para qualquer idioma/dialeto
-        const wrapper = document.createElement("div");
-        wrapper.style.cssText = "display:flex;flex-direction:column;gap:6px;margin-bottom:8px;";
-
-        const select = document.createElement("select");
-        select.id = "translateLangSelect";
-        select.style.cssText = oldInput.style.cssText || "width:100%;padding:10px;border-radius:8px;border:1px solid #cbd5e1;font-size:14px;background:#ffffff;color:#0f172a;";
-
-        WORLD_LANGUAGES.forEach(([label, engName]) => {
-          const opt = document.createElement("option");
-          opt.value = engName;
-          opt.textContent = "🌍 " + label;
-          if (engName === "English") opt.selected = true;
-          select.appendChild(opt);
+      async function askLlama(prompt) {
+        const resp = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "text", prompt })
         });
-
-        const customOpt = document.createElement("option");
-        customOpt.value = "__custom__";
-        customOpt.textContent = "✍️ Outro idioma do mundo (digitar abaixo)...";
-        select.appendChild(customOpt);
-
-        const textInput = document.createElement("input");
-        textInput.type = "text";
-        textInput.id = "translateLang";
-        textInput.value = "English";
-        textInput.placeholder = "Ou digite qualquer idioma do mundo (ex: Havaiano, Crioulo, Maori...)";
-        textInput.style.cssText = oldInput.style.cssText || "width:100%;padding:10px;border-radius:8px;border:1px solid #cbd5e1;font-size:14px;";
-
-        select.addEventListener("change", () => {
-          if (select.value !== "__custom__") {
-            textInput.value = select.value;
-          } else {
-            textInput.value = "";
-            textInput.focus();
-          }
-        });
-
-        wrapper.appendChild(select);
-        wrapper.appendChild(textInput);
-        oldInput.parentNode.replaceChild(wrapper, oldInput);
+        const raw = await resp.text();
+        let json;
+        try { json = JSON.parse(raw); } catch (_) { throw new Error("Resposta inválida do Worker: " + raw.slice(0, 120)); }
+        if (!resp.ok || json.error) throw new Error(json.error || ("HTTP " + resp.status));
+        return String(json.text || "").trim();
       }
+
+      window.runTextStudio = async function(ev) {
+        if (ev && typeof ev.preventDefault === "function") {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+        }
+        const inputEl = document.getElementById("textInput");
+        const outEl = document.getElementById("textOutput");
+        const modeEl = document.getElementById("textStudioMode");
+        const text = inputEl ? inputEl.value.trim() : "";
+        if (!text) {
+          if (typeof setStatus === "function") setStatus("Digite ou carregue um texto .TXT primeiro.");
+          return;
+        }
+        const mode = modeEl ? modeEl.value : "grammar";
+        const instructions = {
+          grammar: "Você é um corretor gramatical especialista. Corrija toda ortografia, acentuação, concordância, crase, espaçamento após pontuação e fluidez do texto abaixo no mesmo idioma original, sem alterar o significado. Retorne APENAS o texto corrigido, sem comentários:",
+          rewrite: "Reescreva o texto abaixo de forma clara, natural, bem pontuada e profissional no mesmo idioma original. Retorne APENAS o texto final, sem introduções:",
+          summarize: "Faça um resumo claro e objetivo dos pontos principais do texto abaixo no mesmo idioma original. Retorne APENAS o resumo:",
+          expand: "Expanda e desenvolva as ideias do texto abaixo com vocabulário rico, boa pontuação e parágrafos bem estruturados no mesmo idioma original. Retorne APENAS o texto final:"
+        };
+
+        const btn = document.getElementById("textStudioBtn")
+          || [...document.querySelectorAll("button")].find(b => /Processar Texto/i.test(b.textContent || ""));
+        const origLabel = btn ? btn.innerHTML : "Processar Texto";
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ Corrigindo / Processando..."; }
+        if (outEl) {
+          outEl.style.whiteSpace = "pre-wrap";
+          outEl.textContent = "⏳ Aplicando corretor gramatical e IA...";
+        }
+
+        try {
+          const result = await askLlama((instructions[mode] || instructions.grammar) + "\n\n" + text);
+          if (outEl) outEl.textContent = result;
+          if (typeof setStatus === "function") setStatus("✅ Correção e processamento concluídos!");
+        } catch (err) {
+          if (outEl) outEl.textContent = "❌ Erro: " + (err?.message || err);
+          if (typeof setStatus === "function") setStatus("Erro: " + (err?.message || err));
+        } finally {
+          if (btn) { btn.disabled = false; btn.innerHTML = origLabel; }
+        }
+      };
 
       window.runTranslator = async function(ev) {
         if (ev && typeof ev.preventDefault === "function") {
@@ -2836,12 +2797,14 @@
         const inputEl = document.getElementById("translateInput");
         const langInputEl = document.getElementById("translateLang");
         const langSelectEl = document.getElementById("translateLangSelect");
+        const autoGrammarEl = document.getElementById("translateAutoGrammar");
         const outEl = document.getElementById("translateOutput");
 
         const text = inputEl ? inputEl.value.trim() : "";
-        let targetLang = (langInputEl && langInputEl.value.trim())
+        const targetLang = (langInputEl && langInputEl.value.trim())
           ? langInputEl.value.trim()
           : (langSelectEl && langSelectEl.value !== "__custom__" ? langSelectEl.value : "English");
+        const fixGrammar = autoGrammarEl ? autoGrammarEl.checked : true;
 
         if (!text) {
           if (typeof setStatus === "function") setStatus("Digite ou cole um texto antes de traduzir.");
@@ -2851,77 +2814,61 @@
         const btn = document.getElementById("translateBtn")
           || [...document.querySelectorAll("button")].find(b => /Traduzir Texto/i.test(b.textContent || ""));
         const origLabel = btn ? btn.innerHTML : "Traduzir Texto";
-        if (btn) {
-          btn.disabled = true;
-          btn.textContent = "⏳ Traduzindo para " + targetLang + "...";
-        }
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ Traduzindo para " + targetLang + "..."; }
         if (outEl) {
           outEl.style.whiteSpace = "pre-wrap";
-          outEl.textContent = "⏳ Traduzindo com Cloudflare Workers AI para " + targetLang + "...";
+          outEl.textContent = "⏳ Corrigindo e traduzindo para " + targetLang + "...";
         }
-        if (typeof setStatus === "function") setStatus("Traduzindo para " + targetLang + "...");
 
         try {
           const prompt = [
-            "You are an expert universal translator fluent in all world languages and dialects.",
-            "Detect the source language automatically and translate the text below accurately into " + targetLang + ".",
-            "Preserve line breaks, formatting, and natural tone.",
-            "Output ONLY the final translated text, with NO quotes, NO explanations, and NO introductory text.",
+            "You are a professional translator and grammar editor fluent in every language in the world.",
+            fixGrammar
+              ? "Step 1: Silently fix any spelling, accentuation, spacing, or punctuation errors in the source text."
+              : "Step 1: Read the source text carefully.",
+            "Step 2: Translate the text accurately and naturally into " + targetLang + ".",
+            "CRITICAL RULE: Return ONLY the final translated text in " + targetLang + ". Do NOT repeat the original text, do NOT add language tags like [English], and do NOT add explanations.",
             "",
-            "TEXT TO TRANSLATE:",
+            "SOURCE TEXT:",
             text
-          ].join("
-");
+          ].join("\n");
 
-          const resp = await fetch(WORKER_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "text", prompt })
-          });
-          const raw = await resp.text();
-          let json;
-          try {
-            json = JSON.parse(raw);
-          } catch (_) {
-            throw new Error("Resposta inválida do Worker: " + raw.slice(0, 120));
-          }
-          if (!resp.ok || json.error) {
-            throw new Error(json.error || ("HTTP " + resp.status));
-          }
-
-          const translated = String(json.text || "").trim();
-          if (!translated) throw new Error("A IA retornou uma tradução vazia.");
-
+          const translated = await askLlama(prompt);
+          if (!translated) throw new Error("Resposta vazia do tradutor.");
           if (outEl) {
             outEl.style.whiteSpace = "pre-wrap";
             outEl.textContent = translated;
           }
           if (typeof setStatus === "function") {
-            setStatus("✅ Tradução para " + targetLang + " concluída!");
+            setStatus("✅ Traduzido para " + targetLang + (fixGrammar ? " (com correção gramatical)" : "") + "!");
           }
         } catch (err) {
           if (outEl) outEl.textContent = "❌ Erro na tradução: " + (err?.message || err);
           if (typeof setStatus === "function") setStatus("Erro: " + (err?.message || err));
         } finally {
-          if (btn) {
-            btn.disabled = false;
-            btn.innerHTML = origLabel;
-          }
+          if (btn) { btn.disabled = false; btn.innerHTML = origLabel; }
         }
       };
 
-      setupLanguageSelector();
+      const oldTextBtn = [...document.querySelectorAll("button")].find(b => /Processar Texto/i.test(b.textContent || ""));
+      if (oldTextBtn && oldTextBtn.parentNode) {
+        const cleanTextBtn = oldTextBtn.cloneNode(true);
+        cleanTextBtn.id = "textStudioBtn";
+        cleanTextBtn.removeAttribute("onclick");
+        cleanTextBtn.addEventListener("click", window.runTextStudio, true);
+        oldTextBtn.parentNode.replaceChild(cleanTextBtn, oldTextBtn);
+      }
 
       const oldTransBtn = [...document.querySelectorAll("button")].find(b => /Traduzir Texto/i.test(b.textContent || ""));
       if (oldTransBtn && oldTransBtn.parentNode) {
-        const cleanBtn = oldTransBtn.cloneNode(true);
-        cleanBtn.id = "translateBtn";
-        cleanBtn.removeAttribute("onclick");
-        cleanBtn.addEventListener("click", window.runTranslator, true);
-        oldTransBtn.parentNode.replaceChild(cleanBtn, oldTransBtn);
+        const cleanTransBtn = oldTransBtn.cloneNode(true);
+        cleanTransBtn.id = "translateBtn";
+        cleanTransBtn.removeAttribute("onclick");
+        cleanTransBtn.addEventListener("click", window.runTranslator, true);
+        oldTransBtn.parentNode.replaceChild(cleanTransBtn, oldTransBtn);
       }
     })();
-    /* CLOUDFLARE_TRANSLATOR_V61_END */
+    /* CLOUDFLARE_SUITE_V62_END */
 
 </script>
 </body>
