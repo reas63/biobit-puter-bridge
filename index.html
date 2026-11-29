@@ -581,7 +581,7 @@
   </style>
 </head>
 <body>
-  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 6.2 • Tradutor 70+ Idiomas + Corretor Gramatical IA</span></div>
+  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 6.3 • Tradutor Fiel 70+ Idiomas + Corretor Gramatical IA</span></div>
   <div class="wrap">
     <div class="topbar">
       <div class="brand">🚀 AI Master Hub</div>
@@ -2730,21 +2730,55 @@
 </script>
 <script>
 
-    /* CLOUDFLARE_SUITE_V62_START */
-    (function initTranslatorAndGrammarV62() {
-      const WORKER_URL = "https://biobit-ai-studio.reas63.workers.dev";
+    
 
-      async function askLlama(prompt) {
+</script>
+<script>
+
+    /* CLOUDFLARE_SUITE_V62_START */
+    (function initTranslatorAndGrammarV63() {
+      const WORKER_URL = "[https://biobit-ai-studio.reas63.workers.dev](https://biobit-ai-studio.reas63.workers.dev)";
+
+      function cleanModelOutput(rawText) {
+        let out = String(rawText || "").trim();
+        const tagMatch = out.match(/<resultado>([\s\S]*?)<\/resultado>/i);
+        if (tagMatch) out = tagMatch[1].trim();
+        out = out.replace(/\x60{3}[a-z]*\s*/gi, "").replace(/\x60{3}/g, "");
+        out = out.replace(/^(TRANSLATION|TRADUÇÃO|RESULTADO|CORRECTED|CORRIGIDO)\s*:\s*/i, "");
+        const splitTrans = out.split(/\n\s*TRANSLATION\s*:\s*/i);
+        if (splitTrans.length > 1) out = splitTrans[1].trim();
+        return out.trim();
+      }
+
+      async function askLlamaStrict(systemRule, userText) {
+        const strictPrompt = [
+          "### SYSTEM INSTRUCTION (STRICT):",
+          systemRule,
+          "CRITICAL: Process ONLY the exact text inside <texto>...</texto>. NEVER invent new sentences, NEVER continue stories, NEVER add comments, and NEVER repeat the original text.",
+          "Wrap your final answer strictly inside <resultado>...</resultado> tags.",
+          "",
+          "<texto>",
+          userText,
+          "</texto>",
+          "",
+          "<resultado>"
+        ].join("\n");
+
         const resp = await fetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "text", prompt })
+          body: JSON.stringify({
+            action: "text",
+            prompt: strictPrompt,
+            temperature: 0.1,
+            max_tokens: 1024
+          })
         });
         const raw = await resp.text();
         let json;
         try { json = JSON.parse(raw); } catch (_) { throw new Error("Resposta inválida do Worker: " + raw.slice(0, 120)); }
         if (!resp.ok || json.error) throw new Error(json.error || ("HTTP " + resp.status));
-        return String(json.text || "").trim();
+        return cleanModelOutput(json.text || "");
       }
 
       window.runTextStudio = async function(ev) {
@@ -2762,25 +2796,25 @@
         }
         const mode = modeEl ? modeEl.value : "grammar";
         const instructions = {
-          grammar: "Você é um corretor gramatical especialista. Corrija toda ortografia, acentuação, concordância, crase, espaçamento após pontuação e fluidez do texto abaixo no mesmo idioma original, sem alterar o significado. Retorne APENAS o texto corrigido, sem comentários:",
-          rewrite: "Reescreva o texto abaixo de forma clara, natural, bem pontuada e profissional no mesmo idioma original. Retorne APENAS o texto final, sem introduções:",
-          summarize: "Faça um resumo claro e objetivo dos pontos principais do texto abaixo no mesmo idioma original. Retorne APENAS o resumo:",
-          expand: "Expanda e desenvolva as ideias do texto abaixo com vocabulário rico, boa pontuação e parágrafos bem estruturados no mesmo idioma original. Retorne APENAS o texto final:"
+          grammar: "Fix ONLY spelling, accentuation, spacing, and punctuation errors in the exact source language of <texto>. Keep the exact same meaning and sentence count. Do NOT add new facts.",
+          rewrite: "Rewrite <texto> in the same language to be clearer, natural, and well-punctuated, preserving the exact meaning without inventing extra details.",
+          summarize: "Summarize the key points of <texto> concisely in the same language.",
+          expand: "Expand and enrich the ideas inside <texto> in the same language with clear, well-structured paragraphs."
         };
 
         const btn = document.getElementById("textStudioBtn")
           || [...document.querySelectorAll("button")].find(b => /Processar Texto/i.test(b.textContent || ""));
         const origLabel = btn ? btn.innerHTML : "Processar Texto";
-        if (btn) { btn.disabled = true; btn.textContent = "⏳ Corrigindo / Processando..."; }
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ Corrigindo..."; }
         if (outEl) {
           outEl.style.whiteSpace = "pre-wrap";
-          outEl.textContent = "⏳ Aplicando corretor gramatical e IA...";
+          outEl.textContent = "⏳ Corrigindo gramática e pontuação...";
         }
 
         try {
-          const result = await askLlama((instructions[mode] || instructions.grammar) + "\n\n" + text);
+          const result = await askLlamaStrict(instructions[mode] || instructions.grammar, text);
           if (outEl) outEl.textContent = result;
-          if (typeof setStatus === "function") setStatus("✅ Correção e processamento concluídos!");
+          if (typeof setStatus === "function") setStatus("✅ Texto corrigido com sucesso!");
         } catch (err) {
           if (outEl) outEl.textContent = "❌ Erro: " + (err?.message || err);
           if (typeof setStatus === "function") setStatus("Erro: " + (err?.message || err));
@@ -2814,33 +2848,25 @@
         const btn = document.getElementById("translateBtn")
           || [...document.querySelectorAll("button")].find(b => /Traduzir Texto/i.test(b.textContent || ""));
         const origLabel = btn ? btn.innerHTML : "Traduzir Texto";
-        if (btn) { btn.disabled = true; btn.textContent = "⏳ Traduzindo para " + targetLang + "..."; }
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ Traduzindo..."; }
         if (outEl) {
           outEl.style.whiteSpace = "pre-wrap";
-          outEl.textContent = "⏳ Corrigindo e traduzindo para " + targetLang + "...";
+          outEl.textContent = "⏳ Traduzindo para " + targetLang + "...";
         }
 
         try {
-          const prompt = [
-            "You are a professional translator and grammar editor fluent in every language in the world.",
-            fixGrammar
-              ? "Step 1: Silently fix any spelling, accentuation, spacing, or punctuation errors in the source text."
-              : "Step 1: Read the source text carefully.",
-            "Step 2: Translate the text accurately and naturally into " + targetLang + ".",
-            "CRITICAL RULE: Return ONLY the final translated text in " + targetLang + ". Do NOT repeat the original text, do NOT add language tags like [English], and do NOT add explanations.",
-            "",
-            "SOURCE TEXT:",
-            text
-          ].join("\n");
+          const rule = fixGrammar
+            ? "Silently fix spelling/punctuation errors in <texto> and translate ONLY those exact sentences into natural, grammatically correct " + targetLang + ". Do NOT continue or invent any extra sentences."
+            : "Translate ONLY the exact sentences inside <texto> into " + targetLang + ". Do NOT continue or invent any extra sentences.";
 
-          const translated = await askLlama(prompt);
+          const translated = await askLlamaStrict(rule, text);
           if (!translated) throw new Error("Resposta vazia do tradutor.");
           if (outEl) {
             outEl.style.whiteSpace = "pre-wrap";
             outEl.textContent = translated;
           }
           if (typeof setStatus === "function") {
-            setStatus("✅ Traduzido para " + targetLang + (fixGrammar ? " (com correção gramatical)" : "") + "!");
+            setStatus("✅ Traduzido para " + targetLang + "!");
           }
         } catch (err) {
           if (outEl) outEl.textContent = "❌ Erro na tradução: " + (err?.message || err);
