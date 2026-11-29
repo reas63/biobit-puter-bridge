@@ -581,7 +581,7 @@
   </style>
 </head>
 <body>
-  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 5.5 • Cloudflare Workers AI (FLUX + SDXL + LLaVA + Llama)</span></div>
+  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 6.0 • Suite Completa Cloudflare AI (FLUX + SDXL + LLaVA + Llama)</span></div>
   <div class="wrap">
     <div class="topbar">
       <div class="brand">🚀 AI Master Hub</div>
@@ -2323,126 +2323,12 @@
   </script>
 <script>
 
-    /* CLOUDFLARE_FULL_WIRING_START */
-    (function wireCloudflareMasterHub() {
-      // 1. Atualiza o botão do topo para indicar conexão direta com Cloudflare Workers AI
-      window.connectPuter = function() {
-        const btn = document.getElementById("puterAuthBtn");
-        if (btn) {
-          btn.textContent = "⚡ Cloudflare AI Ativo";
-          btn.style.background = "#16a34a";
-          btn.style.color = "#ffffff";
-        }
-        if (typeof setStatus === "function") {
-          setStatus("Conectado ao Cloudflare Workers AI gratuito (sem login e sem marca d'água).");
-        }
-      };
+    
 
-      // 2. Intercepta callTxt2Img para gerar imagens via FLUX.1 Schnell ou SDXL HD
-      window.callTxt2Img = async function(prompt) {
-        const modelSel = document.getElementById("artModel");
-        const modelVal = modelSel ? String(modelSel.value || "").toLowerCase() : "";
-        const isHd = modelVal.includes("hd") || modelVal.includes("xl") || modelVal.includes("sdxl") || modelVal.includes("dall") || modelVal.includes("pro");
-        const dataURI = await window.generateArtWithCloudflare(prompt, isHd ? "hd" : "fast");
-        const img = new Image();
-        img.src = dataURI;
-        await new Promise((resolve, reject) => {
-          img.onload = resolve;
-          img.onerror = () => reject(new Error("Falha ao decodificar imagem gerada."));
-        });
-        return img;
-      };
+</script>
+<script>
 
-      // 3. Conecta o Renamer para descrever o conteúdo real da imagem via LLaVA Vision
-      const origGenerateSmartSlug = window.generateSmartSlug;
-      window.generateSmartSlug = async function(fileOrDataUrl, contextHint, wordCount) {
-        try {
-          let dataUrl = typeof fileOrDataUrl === "string" ? fileOrDataUrl : null;
-          if (!dataUrl && fileOrDataUrl && typeof fileToDataUrl === "function") {
-            dataUrl = await fileToDataUrl(fileOrDataUrl);
-          }
-          if (dataUrl && typeof window.describeImageWithCloudflare === "function") {
-            const rawDesc = await window.describeImageWithCloudflare(dataUrl);
-            if (rawDesc) {
-              const limit = Math.max(1, Math.min(8, parseInt(wordCount, 10) || 3));
-              const clean = typeof sanitizeDescriptiveSlug === "function"
-                ? sanitizeDescriptiveSlug(rawDesc, limit)
-                : rawDesc.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").split("-").slice(0, limit).join("-");
-              if (clean && clean.length >= 3) return clean;
-            }
-          }
-        } catch (e) {
-          console.warn("Fallback no Renamer:", e);
-        }
-        return typeof origGenerateSmartSlug === "function"
-          ? origGenerateSmartSlug(fileOrDataUrl, contextHint, wordCount)
-          : "imagem-biobit";
-      };
-
-      // 4. Conecta o Text Studio ao Llama 3.1 no Cloudflare Workers AI
-      window.runTextStudio = async function() {
-        const inputEl = document.getElementById("textInput");
-        const outEl = document.getElementById("textOutput");
-        const text = inputEl ? inputEl.value.trim() : "";
-        if (!text) {
-          if (typeof setStatus === "function") setStatus("Digite ou carregue um texto primeiro.");
-          return;
-        }
-        try {
-          if (typeof setStatus === "function") setStatus("Processando texto no Cloudflare Workers AI...");
-          const res = await window.generateTextWithCloudflare(
-            "Melhore, corrija a gramática e deixe bem escrito em português o seguinte texto (retorne apenas o texto final, sem comentários):
-
-" + text
-          );
-          if (outEl) {
-            if ("value" in outEl) outEl.value = res;
-            else outEl.textContent = res;
-          }
-          if (typeof setStatus === "function") setStatus("Texto processado com sucesso!");
-        } catch (err) {
-          if (typeof setStatus === "function") setStatus("Erro no Text Studio: " + err.message);
-        }
-      };
-
-      // 5. Conecta o Tradutor ao Llama 3.1 no Cloudflare Workers AI
-      window.runTranslator = async function() {
-        const inputEl = document.getElementById("translateInput");
-        const langEl = document.getElementById("translateLang");
-        const outEl = document.getElementById("translateOutput");
-        const text = inputEl ? inputEl.value.trim() : "";
-        const targetLang = langEl && langEl.value.trim() ? langEl.value.trim() : "Inglês";
-        if (!text) {
-          if (typeof setStatus === "function") setStatus("Cole ou carregue um texto para traduzir.");
-          return;
-        }
-        try {
-          if (typeof setStatus === "function") setStatus("Traduzindo para " + targetLang + " via Cloudflare Workers AI...");
-          const res = await window.generateTextWithCloudflare(
-            "Traduza o texto abaixo para " + targetLang + ". Retorne apenas a tradução fiel, sem explicações extras:
-
-" + text
-          );
-          if (outEl) {
-            if ("value" in outEl) outEl.value = res;
-            else outEl.textContent = res;
-          }
-          if (typeof setStatus === "function") setStatus("Tradução para " + targetLang + " concluída!");
-        } catch (err) {
-          if (typeof setStatus === "function") setStatus("Erro na tradução: " + err.message);
-        }
-      };
-
-      window.addEventListener("DOMContentLoaded", () => {
-        const btn = document.getElementById("puterAuthBtn");
-        if (btn) {
-          btn.textContent = "⚡ Cloudflare AI Ativo";
-          btn.style.background = "#16a34a";
-          btn.style.color = "#ffffff";
-        }
-      });
-    })();
-    /* CLOUDFLARE_FULL_WIRING_END */
+    
 
 </script>
 <script>
@@ -2463,26 +2349,98 @@
 <script>
 
     /* CLOUDFLARE_ART_OVERRIDE_START */
-    (function overrideArtStudioV55() {
-      window.__cfLastGeneratedDataUrl = null;
+    (function initBioBitCloudflareSuiteV6() {
+      const WORKER_URL = "https://biobit-ai-studio.reas63.workers.dev";
+      window.__cfLastGeneratedDataUrl = window.__cfLastGeneratedDataUrl || null;
 
-      function setupCloudflareModels() {
-        const modelSel = document.getElementById("artModel");
-        if (modelSel) {
-          modelSel.innerHTML = [
-            "<option value=\"cf-flux-fast\" selected>⚡ Cloudflare FLUX.1 Schnell (Rápido • Gratuito)</option>",
-            "<option value=\"cf-sdxl-hd\">🎨 Cloudflare SDXL 1.0 (Alta Definição • Gratuito)</option>"
-          ].join("");
+      async function callCF(payload) {
+        const resp = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const rawText = await resp.text();
+        let json;
+        try {
+          json = JSON.parse(rawText);
+        } catch (_) {
+          throw new Error("Resposta inválida do Worker: " + rawText.slice(0, 120));
         }
-        const topBtn = document.getElementById("puterAuthBtn");
-        if (topBtn) {
-          topBtn.textContent = "⚡ Cloudflare AI Ativo";
-          topBtn.style.background = "#16a34a";
-          topBtn.style.color = "#ffffff";
-          topBtn.style.borderColor = "#16a34a";
+        if (!resp.ok || json.error) {
+          throw new Error(json.error || ("HTTP " + resp.status));
         }
+        return json;
       }
 
+      function slugifyWords(text, maxWords) {
+        const limit = Math.max(1, Math.min(8, parseInt(maxWords, 10) || 3));
+        const words = String(text || "")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[̀-ͯ]/g, "")
+          .replace(/[^a-z0-9s-]/g, " ")
+          .trim()
+          .split(/[s-]+/)
+          .filter(w => w.length >= 2 && !["the","and","with","for","uma","uns","umas","com","para","que","por","foto","imagem","image","photo","picture"].includes(w));
+        return words.slice(0, limit).join("-") || "arquivo-biobit";
+      }
+
+      function compressFileToBase64(file, maxDim) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const scale = Math.min(1, (maxDim || 640) / Math.max(img.width, img.height));
+              const w = Math.max(1, Math.round(img.width * scale));
+              const h = Math.max(1, Math.round(img.height * scale));
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL("image/jpeg", 0.82));
+            };
+            img.onerror = () => reject(new Error("Não foi possível ler a imagem selecionada."));
+            img.src = reader.result;
+          };
+          reader.onerror = () => reject(new Error("Falha ao abrir arquivo."));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function rebindCleanButton(btnId, handlerFn) {
+        const oldBtn = document.getElementById(btnId);
+        if (!oldBtn || !oldBtn.parentNode) return null;
+        const cleanBtn = oldBtn.cloneNode(true);
+        cleanBtn.removeAttribute("onclick");
+        cleanBtn.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          handlerFn(ev);
+        }, true);
+        oldBtn.parentNode.replaceChild(cleanBtn, oldBtn);
+        return cleanBtn;
+      }
+
+      // 1. Selo do topo e modelos do Art Studio
+      const topBtn = document.getElementById("puterAuthBtn");
+      if (topBtn) {
+        topBtn.textContent = "⚡ Cloudflare AI Ativo";
+        topBtn.style.background = "#16a34a";
+        topBtn.style.color = "#ffffff";
+        topBtn.style.borderColor = "#16a34a";
+      }
+
+      const modelSel = document.getElementById("artModel");
+      if (modelSel) {
+        modelSel.innerHTML = [
+          "<option value=\"cf-flux-fast\" selected>⚡ Cloudflare FLUX.1 Schnell (Rápido • Gratuito)</option>",
+          "<option value=\"cf-sdxl-hd\">🎨 Cloudflare SDXL 1.0 (Alta Definição • Gratuito)</option>"
+        ].join("");
+      }
+
+      // 2. Art Studio (Geração + Download garantido em PNG/JPG)
       function getPreviewCard() {
         if (window.__cfCachedArtBox && document.body.contains(window.__cfCachedArtBox)) {
           return window.__cfCachedArtBox;
@@ -2500,44 +2458,21 @@
         while ((node = walker.nextNode())) {
           if (/Card quadrado:s*o resultado aparecer/i.test(node.nodeValue || "")) {
             let el = node.parentElement;
-            if (el && (el.tagName === "SPAN" || el.tagName === "P" || el.tagName === "SMALL") && el.parentElement) {
+            if (el && ["SPAN","P","SMALL"].includes(el.tagName) && el.parentElement) {
               el = el.parentElement;
             }
             window.__cfCachedArtBox = el;
             return el;
           }
         }
-        const btn = document.getElementById("generateArtBtn");
-        let fallback = btn ? btn.parentElement : null;
-        while (fallback && fallback !== document.body) {
-          const box = [...fallback.querySelectorAll("div")].find(d =>
-            d.offsetHeight >= 180 && d.querySelectorAll("button, input, select, textarea").length === 0
-          );
-          if (box) {
-            window.__cfCachedArtBox = box;
-            return box;
-          }
-          fallback = fallback.parentElement;
-        }
         return null;
       }
 
-      function showBoxMessage(msg, isError) {
-        const box = getPreviewCard();
-        if (box) {
-          box.innerHTML = "<div style=\"padding:24px 12px;text-align:center;font-size:14px;font-weight:600;line-height:1.4;color:" + (isError ? "#dc2626" : "#0284c7") + ";\">" + msg + "</div>";
-        }
-        if (typeof setStatus === "function") setStatus(msg);
-      }
-
-      window.runArtGenerator = async function(ev) {
-        if (ev && typeof ev.preventDefault === "function") {
-          ev.preventDefault();
-          ev.stopImmediatePropagation();
-        }
+      window.runArtGenerator = async function() {
         const raw = (document.getElementById("artPrompt")?.value || "").trim();
+        const box = getPreviewCard();
         if (!raw) {
-          showBoxMessage("Digite uma descrição no campo de prompt antes de gerar.", true);
+          if (typeof setStatus === "function") setStatus("Digite uma descrição no campo de prompt antes de gerar.");
           return;
         }
         const styleSel = document.getElementById("artStyle");
@@ -2545,41 +2480,23 @@
         const styleText = styleSel && styleSel.selectedIndex >= 0
           ? String(styleSel.options[styleSel.selectedIndex].text || "").replace(/^\d+\.\s*/, "").trim()
           : "";
-        const styleHint = styleVal && !["none", "default", "0"].includes(styleVal.toLowerCase())
+        const styleHint = styleVal && !["none","default","0"].includes(styleVal.toLowerCase())
           ? styleVal
           : (styleText && !/nenhum|padrão|livre/i.test(styleText) ? styleText : "");
         const finalPrompt = styleHint ? (raw + ", " + styleHint) : raw;
 
-        const box = getPreviewCard();
         const btn = document.getElementById("generateArtBtn");
         const origLabel = btn ? btn.innerHTML : "🎨 Gerar / Preparar Arte";
-        if (btn) {
-          btn.disabled = true;
-          btn.textContent = "⏳ Gerando arte (5-12s)...";
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ Gerando arte (5-12s)..."; }
+        if (box) {
+          box.innerHTML = "<div style=\"padding:24px 12px;text-align:center;font-size:14px;font-weight:600;color:#0284c7;\">⏳ Gerando imagem no Cloudflare Workers AI...</div>";
         }
-        showBoxMessage("⏳ Gerando imagem no Cloudflare Workers AI...", false);
 
         try {
-          const modelSel = document.getElementById("artModel");
-          const isHd = modelSel && String(modelSel.value || "").includes("hd");
-
-          const resp = await fetch("https://biobit-ai-studio.reas63.workers.dev", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "image", prompt: finalPrompt, quality: isHd ? "hd" : "fast" })
-          });
-          const rawText = await resp.text();
-          let json;
-          try { json = JSON.parse(rawText); } catch (_) { throw new Error("Resposta inválida do Worker: " + rawText.slice(0, 120)); }
-          if (!resp.ok || json.error || !json.dataURI) {
-            throw new Error(json.error || ("HTTP " + resp.status + " sem imagem"));
-          }
-
+          const isHd = document.getElementById("artModel")?.value?.includes("hd");
+          const json = await callCF({ action: "image", prompt: finalPrompt, quality: isHd ? "hd" : "fast" });
+          if (!json.dataURI) throw new Error("Imagem vazia retornada pelo Worker.");
           window.__cfLastGeneratedDataUrl = json.dataURI;
-
-          if (typeof renderImageResult === "function") {
-            try { renderImageResult(json.dataURI, finalPrompt); } catch (_) {}
-          }
 
           if (box) {
             box.style.padding = "8px";
@@ -2593,30 +2510,194 @@
             img.style.cssText = "width:100%;max-width:100%;height:auto;border-radius:12px;display:block;";
             box.appendChild(img);
           }
-
-          if (typeof syncArtFileNamePreview === "function") {
-            try { syncArtFileNamePreview(); } catch (_) {}
-          }
           if (typeof setStatus === "function") {
             setStatus("Arte gerada sem marca d'água (" + (json.model || "Cloudflare AI") + ")!");
           }
         } catch (err) {
-          showBoxMessage("❌ Erro: " + (err?.message || err), true);
-        } finally {
-          if (btn) {
-            btn.disabled = false;
-            btn.innerHTML = origLabel;
+          if (box) {
+            box.innerHTML = "<div style=\"padding:24px 12px;text-align:center;font-size:14px;font-weight:600;color:#dc2626;\">❌ Erro: " + (err?.message || err) + "</div>";
           }
+          if (typeof setStatus === "function") setStatus("Erro: " + (err?.message || err));
+        } finally {
+          if (btn) { btn.disabled = false; btn.innerHTML = origLabel; }
         }
       };
 
-      setupCloudflareModels();
-      const oldBtn = document.getElementById("generateArtBtn");
-      if (oldBtn && oldBtn.parentNode) {
-        const cleanBtn = oldBtn.cloneNode(true);
-        cleanBtn.removeAttribute("onclick");
-        cleanBtn.addEventListener("click", window.runArtGenerator, true);
-        oldBtn.parentNode.replaceChild(cleanBtn, oldBtn);
+      window.downloadGeneratedArt = async function() {
+        const boxImg = getPreviewCard()?.querySelector("img");
+        const src = window.__cfLastGeneratedDataUrl || boxImg?.src;
+        if (!src) {
+          if (typeof setStatus === "function") setStatus("Gere uma imagem primeiro antes de baixar.");
+          return;
+        }
+        const fmtRaw = String(document.getElementById("artFormat")?.value || "png").toLowerCase();
+        const isJpg = fmtRaw.includes("jpg") || fmtRaw.includes("jpeg");
+        const ext = isJpg ? "jpg" : "png";
+        const mime = isJpg ? "image/jpeg" : "image/png";
+        const baseName = (document.getElementById("artFileName")?.value?.trim() || "arte-biobit")
+          .replace(/.(png|jpe?g|webp|txt)$/i, "");
+        const fileName = slugifyWords(baseName, 6) + "." + ext;
+
+        const img = new Image();
+        img.src = src;
+        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth || 1024;
+        canvas.height = img.naturalHeight || 1024;
+        const ctx = canvas.getContext("2d");
+        if (isJpg) { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+        ctx.drawImage(img, 0, 0);
+
+        const a = document.createElement("a");
+        a.href = canvas.toDataURL(mime, 0.95);
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        if (typeof setStatus === "function") setStatus("Imagem salva: " + fileName);
+      };
+
+      // 3. AI Image Renamer (Visão Computacional LLaVA + Contexto)
+      window.runRenamer = async function() {
+        const fileInput = document.getElementById("renamerFiles");
+        const ctxInput = document.getElementById("renamerContext");
+        const wordsInput = document.getElementById("renamerWords");
+        const resultInput = document.getElementById("renamerNameResult");
+        const btn = document.getElementById("renameBtn");
+
+        const files = fileInput && fileInput.files ? [...fileInput.files] : [];
+        const ctx = ctxInput ? ctxInput.value.trim() : "";
+        const maxWords = Math.min(8, Math.max(1, parseInt(wordsInput?.value, 10) || 3));
+
+        if (!files.length && !ctx) {
+          if (typeof setStatus === "function") setStatus("Selecione uma imagem ou digite um contexto para gerar o nome.");
+          return;
+        }
+
+        const origLabel = btn ? btn.innerHTML : "✨ Gerar Nome Curto";
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ Analisando imagem com IA..."; }
+        if (typeof setStatus === "function") setStatus("Analisando conteúdo visual no Cloudflare Workers AI (LLaVA)...");
+
+        try {
+          let suggestedSlug = "";
+          if (files.length > 0) {
+            const b64 = await compressFileToBase64(files[0], 640);
+            const visionJson = await callCF({ action: "vision", imageBase64: b64 });
+            const desc = String(visionJson.text || "").trim();
+            if (desc) {
+              const translated = await callCF({
+                action: "text",
+                prompt: "Crie um nome de arquivo curto em português com no máximo " + maxWords + " palavras principais (sem artigos como o, a, um, uma) baseado nesta descrição: " + desc + (ctx ? (" | Contexto extra: " + ctx) : "") + ". Responda apenas as palavras separadas por hífen, em minúsculas, sem extensão."
+              });
+              suggestedSlug = slugifyWords(translated.text || desc, maxWords);
+            }
+          } else {
+            const txtJson = await callCF({
+              action: "text",
+              prompt: "Crie um slug de nome de arquivo em português com no máximo " + maxWords + " palavras para: " + ctx + ". Responda apenas o slug em minúsculas separado por hífen."
+            });
+            suggestedSlug = slugifyWords(txtJson.text || ctx, maxWords);
+          }
+
+          if (resultInput) {
+            resultInput.value = suggestedSlug;
+            resultInput.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          if (typeof setStatus === "function") {
+            setStatus("Nome gerado pela IA: " + suggestedSlug + " (toque em Baixar Renomeadas).");
+          }
+        } catch (err) {
+          if (typeof setStatus === "function") setStatus("Erro no Renamer: " + (err?.message || err));
+        } finally {
+          if (btn) { btn.disabled = false; btn.innerHTML = origLabel; }
+        }
+      };
+
+      // 4. Text Studio (Correção, reescrita e melhoria com Llama 3.1)
+      window.runTextStudio = async function() {
+        const inputEl = document.getElementById("textInput");
+        const outEl = document.getElementById("textOutput");
+        const text = inputEl ? inputEl.value.trim() : "";
+        if (!text) {
+          if (typeof setStatus === "function") setStatus("Digite ou carregue um texto .TXT primeiro.");
+          return;
+        }
+        const btn = [...document.querySelectorAll("button")].find(b => /Processar Texto/i.test(b.textContent || ""));
+        const origLabel = btn ? btn.innerHTML : "Processar Texto";
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ Processando com Llama AI..."; }
+        if (outEl) outEl.textContent = "⏳ Revisando e aprimorando texto no Cloudflare Workers AI...";
+
+        try {
+          const json = await callCF({
+            action: "text",
+            prompt: "Revise, corrija ortografia e gramática e aprimore a clareza do texto abaixo mantendo o idioma original e o sentido. Retorne apenas o texto final pronto, sem introduções ou comentários:
+
+" + text
+          });
+          const result = String(json.text || "").trim();
+          if (outEl) outEl.textContent = result;
+          if (typeof setStatus === "function") setStatus("Texto processado com sucesso pelo Llama 3.1!");
+        } catch (err) {
+          if (outEl) outEl.textContent = "❌ Erro: " + (err?.message || err);
+          if (typeof setStatus === "function") setStatus("Erro no Text Studio: " + (err?.message || err));
+        } finally {
+          if (btn) { btn.disabled = false; btn.innerHTML = origLabel; }
+        }
+      };
+
+      // 5. Tradutor (Tradução completa com Llama 3.1)
+      window.runTranslator = async function() {
+        const inputEl = document.getElementById("translateInput");
+        const langEl = document.getElementById("translateLang");
+        const outEl = document.getElementById("translateOutput");
+        const text = inputEl ? inputEl.value.trim() : "";
+        const targetLang = langEl && langEl.value.trim() ? langEl.value.trim() : "Inglês";
+        if (!text) {
+          if (typeof setStatus === "function") setStatus("Cole ou carregue um texto para traduzir.");
+          return;
+        }
+        const btn = [...document.querySelectorAll("button")].find(b => /Traduzir Texto/i.test(b.textContent || ""));
+        const origLabel = btn ? btn.innerHTML : "Traduzir Texto";
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ Traduzindo..."; }
+        if (outEl) outEl.textContent = "⏳ Traduzindo para " + targetLang + " no Cloudflare Workers AI...";
+
+        try {
+          const json = await callCF({
+            action: "text",
+            prompt: "Traduza fielmente o texto abaixo para " + targetLang + ", preservando parágrafos e tom natural. Retorne apenas a tradução final, sem notas ou comentários:
+
+" + text
+          });
+          const result = String(json.text || "").trim();
+          if (outEl) outEl.textContent = result;
+          if (typeof setStatus === "function") setStatus("Tradução para " + targetLang + " concluída!");
+        } catch (err) {
+          if (outEl) outEl.textContent = "❌ Erro: " + (err?.message || err);
+          if (typeof setStatus === "function") setStatus("Erro na tradução: " + (err?.message || err));
+        } finally {
+          if (btn) { btn.disabled = false; btn.innerHTML = origLabel; }
+        }
+      };
+
+      // Re-vincula todos os botões limpos (sem listeners antigos)
+      rebindCleanButton("generateArtBtn", window.runArtGenerator);
+      rebindCleanButton("btnDownloadArt", window.downloadGeneratedArt);
+      rebindCleanButton("renameBtn", window.runRenamer);
+
+      const textBtn = [...document.querySelectorAll("button")].find(b => /Processar Texto/i.test(b.textContent || ""));
+      if (textBtn && textBtn.parentNode) {
+        const cleanTextBtn = textBtn.cloneNode(true);
+        cleanTextBtn.removeAttribute("onclick");
+        cleanTextBtn.addEventListener("click", (e) => { e.preventDefault(); e.stopImmediatePropagation(); window.runTextStudio(); }, true);
+        textBtn.parentNode.replaceChild(cleanTextBtn, textBtn);
+      }
+
+      const transBtn = [...document.querySelectorAll("button")].find(b => /Traduzir Texto/i.test(b.textContent || ""));
+      if (transBtn && transBtn.parentNode) {
+        const cleanTransBtn = transBtn.cloneNode(true);
+        cleanTransBtn.removeAttribute("onclick");
+        cleanTransBtn.addEventListener("click", (e) => { e.preventDefault(); e.stopImmediatePropagation(); window.runTranslator(); }, true);
+        transBtn.parentNode.replaceChild(cleanTransBtn, transBtn);
       }
     })();
     /* CLOUDFLARE_ART_OVERRIDE_END */
