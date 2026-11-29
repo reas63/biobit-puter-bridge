@@ -581,7 +581,7 @@
   </style>
 </head>
 <body>
-  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 4.2 • Download Universal (Textos, Imagens Renomeadas, Desenhos e Artes)</span></div>
+  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 5.0 • Cloudflare Workers AI (FLUX + SDXL + LLaVA + Llama)</span></div>
   <div class="wrap">
     <div class="topbar">
       <div class="brand">🚀 AI Master Hub</div>
@@ -863,6 +863,58 @@
   </div>
 
   <script>
+
+    /* CLOUDFLARE_ART_START */
+    window.CF_WORKER_URL = "https://biobit-ai-studio.reas63.workers.dev";
+
+    window.callCloudflareWorker = async function(payload) {
+      const resp = await fetch(window.CF_WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const json = await resp.json();
+      if (!resp.ok || json.error) {
+        throw new Error(json.error || ("HTTP " + resp.status));
+      }
+      return json;
+    };
+
+    window.generateArtWithCloudflare = async function(rawPrompt, qualityMode) {
+      const prompt = String(rawPrompt || "").trim();
+      if (!prompt) throw new Error("Digite um prompt para gerar a arte.");
+      if (typeof setStatus === "function") {
+        setStatus("Gerando arte no Cloudflare Workers AI (" + (qualityMode === "hd" ? "SDXL HD" : "FLUX Rápido") + ")...");
+      }
+      const json = await window.callCloudflareWorker({
+        action: "image",
+        prompt,
+        quality: qualityMode || "fast"
+      });
+      if (!json.dataURI) throw new Error("Imagem vazia retornada pelo Worker.");
+      if (typeof setStatus === "function") {
+        setStatus("Arte gerada sem marca d'água via " + (json.model || "Cloudflare AI") + "!");
+      }
+      return json.dataURI;
+    };
+
+    window.describeImageWithCloudflare = async function(imageBase64) {
+      const json = await window.callCloudflareWorker({
+        action: "vision",
+        imageBase64
+      });
+      return String(json.text || "").trim();
+    };
+
+    window.generateTextWithCloudflare = async function(prompt) {
+      const json = await window.callCloudflareWorker({
+        action: "text",
+        prompt
+      });
+      return String(json.text || "").trim();
+    };
+    /* CLOUDFLARE_ART_END */
+
 
     /* UNIVERSAL_WEBVIEW_DOWNLOAD_START */
     window.__blobUrlRegistry = window.__blobUrlRegistry || new Map();
