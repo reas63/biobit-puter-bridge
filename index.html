@@ -581,7 +581,7 @@
   </style>
 </head>
 <body>
-  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 6.3 • Tradutor Fiel 70+ Idiomas + Corretor Gramatical IA</span></div>
+  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 6.4 • Tradutor 70+ Idiomas + Corretor Gramatical IA</span></div>
   <div class="wrap">
     <div class="topbar">
       <div class="brand">🚀 AI Master Hub</div>
@@ -2735,50 +2735,51 @@
 </script>
 <script>
 
-    /* CLOUDFLARE_SUITE_V62_START */
-    (function initTranslatorAndGrammarV63() {
-      const WORKER_URL = "[https://biobit-ai-studio.reas63.workers.dev](https://biobit-ai-studio.reas63.workers.dev)";
+    
 
-      function cleanModelOutput(rawText) {
+</script>
+<script>
+
+    /* CLOUDFLARE_SUITE_V62_START */
+    (function initTranslatorAndGrammarV64() {
+      const WORKER_URL = "https://biobit-ai-studio.reas63.workers.dev";
+
+      function cleanStrictOutput(rawText, originalText) {
         let out = String(rawText || "").trim();
-        const tagMatch = out.match(/<resultado>([\s\S]*?)<\/resultado>/i);
-        if (tagMatch) out = tagMatch[1].trim();
         out = out.replace(/\x60{3}[a-z]*\s*/gi, "").replace(/\x60{3}/g, "");
-        out = out.replace(/^(TRANSLATION|TRADUÇÃO|RESULTADO|CORRECTED|CORRIGIDO)\s*:\s*/i, "");
-        const splitTrans = out.split(/\n\s*TRANSLATION\s*:\s*/i);
-        if (splitTrans.length > 1) out = splitTrans[1].trim();
-        return out.trim();
+        const splitTrans = out.split(/\n\s*(?:TRANSLATION|TRADUÇÃO|RESULTADO|CORRECTED)\s*:\s*/i);
+        if (splitTrans.length > 1) out = splitTrans[splitTrans.length - 1].trim();
+        out = out.replace(/^(?:TRANSLATION|TRADUÇÃO|RESULTADO|CORRECTED|Here is the translation|Aqui está a tradução)[^:\n]*:\s*/i, "").trim();
+
+        // Se o texto original era curto (1 parágrafo) e o modelo tentou continuar história depois de quebra dupla, corta no primeiro bloco
+        const origParas = String(originalText || "").trim().split(/\n\s*\n/).length;
+        const outParas = out.split(/\n\s*\n/);
+        if (outParas.length > origParas) {
+          out = outParas.slice(0, origParas).join("\n\n").trim();
+        }
+        return out;
       }
 
-      async function askLlamaStrict(systemRule, userText) {
-        const strictPrompt = [
-          "### SYSTEM INSTRUCTION (STRICT):",
-          systemRule,
-          "CRITICAL: Process ONLY the exact text inside <texto>...</texto>. NEVER invent new sentences, NEVER continue stories, NEVER add comments, and NEVER repeat the original text.",
-          "Wrap your final answer strictly inside <resultado>...</resultado> tags.",
-          "",
-          "<texto>",
-          userText,
-          "</texto>",
-          "",
-          "<resultado>"
-        ].join("\n");
-
+      async function askWorkerClean(cleanPrompt, originalText) {
         const resp = await fetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action: "text",
-            prompt: strictPrompt,
-            temperature: 0.1,
-            max_tokens: 1024
+            prompt: cleanPrompt
           })
         });
         const raw = await resp.text();
         let json;
-        try { json = JSON.parse(raw); } catch (_) { throw new Error("Resposta inválida do Worker: " + raw.slice(0, 120)); }
-        if (!resp.ok || json.error) throw new Error(json.error || ("HTTP " + resp.status));
-        return cleanModelOutput(json.text || "");
+        try {
+          json = JSON.parse(raw);
+        } catch (_) {
+          throw new Error("Resposta HTTP " + resp.status + ": " + raw.slice(0, 120));
+        }
+        if (!resp.ok || json.error) {
+          throw new Error(json.error || ("HTTP " + resp.status));
+        }
+        return cleanStrictOutput(json.text || "", originalText);
       }
 
       window.runTextStudio = async function(ev) {
@@ -2796,10 +2797,10 @@
         }
         const mode = modeEl ? modeEl.value : "grammar";
         const instructions = {
-          grammar: "Fix ONLY spelling, accentuation, spacing, and punctuation errors in the exact source language of <texto>. Keep the exact same meaning and sentence count. Do NOT add new facts.",
-          rewrite: "Rewrite <texto> in the same language to be clearer, natural, and well-punctuated, preserving the exact meaning without inventing extra details.",
-          summarize: "Summarize the key points of <texto> concisely in the same language.",
-          expand: "Expand and enrich the ideas inside <texto> in the same language with clear, well-structured paragraphs."
+          grammar: "Corrija apenas a ortografia, acentuação e pontuação do texto a seguir mantendo o mesmo idioma e sem acrescentar nenhuma frase nova. Retorne somente o texto corrigido:\n\n",
+          rewrite: "Reescreva o texto a seguir de forma mais clara e bem pontuada mantendo o mesmo idioma e o mesmo sentido, sem inventar fatos novos. Retorne somente o texto reescrito:\n\n",
+          summarize: "Resuma os pontos principais do texto a seguir no mesmo idioma original. Retorne somente o resumo:\n\n",
+          expand: "Desenvolva e melhore o texto a seguir mantendo o mesmo idioma original. Retorne somente o texto final:\n\n"
         };
 
         const btn = document.getElementById("textStudioBtn")
@@ -2812,9 +2813,9 @@
         }
 
         try {
-          const result = await askLlamaStrict(instructions[mode] || instructions.grammar, text);
+          const result = await askWorkerClean((instructions[mode] || instructions.grammar) + text, mode === "expand" ? "" : text);
           if (outEl) outEl.textContent = result;
-          if (typeof setStatus === "function") setStatus("✅ Texto corrigido com sucesso!");
+          if (typeof setStatus === "function") setStatus("✅ Texto processado com sucesso!");
         } catch (err) {
           if (outEl) outEl.textContent = "❌ Erro: " + (err?.message || err);
           if (typeof setStatus === "function") setStatus("Erro: " + (err?.message || err));
@@ -2855,11 +2856,11 @@
         }
 
         try {
-          const rule = fixGrammar
-            ? "Silently fix spelling/punctuation errors in <texto> and translate ONLY those exact sentences into natural, grammatically correct " + targetLang + ". Do NOT continue or invent any extra sentences."
-            : "Translate ONLY the exact sentences inside <texto> into " + targetLang + ". Do NOT continue or invent any extra sentences.";
+          const prompt = fixGrammar
+            ? "Fix any grammar or punctuation mistakes and translate ONLY the following text into " + targetLang + ". Do not add any extra sentences or explanations, output only the translation:\n\n" + text
+            : "Translate ONLY the following text into " + targetLang + ". Do not add any extra sentences or explanations, output only the translation:\n\n" + text;
 
-          const translated = await askLlamaStrict(rule, text);
+          const translated = await askWorkerClean(prompt, text);
           if (!translated) throw new Error("Resposta vazia do tradutor.");
           if (outEl) {
             outEl.style.whiteSpace = "pre-wrap";
