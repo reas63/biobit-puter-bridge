@@ -581,7 +581,7 @@
   </style>
 </head>
 <body>
-  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 6.0 • Suite Completa Cloudflare AI (FLUX + SDXL + LLaVA + Llama)</span></div>
+  <div id="liveBuildBadgeWrap" style="padding:6px 12px 0 12px;text-align:center;"><span id="liveBuildBadge" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-size:11px;font-weight:700;">Versão 6.1 • Tradutor Universal + Suite Cloudflare AI</span></div>
   <div class="wrap">
     <div class="topbar">
       <div class="brand">🚀 AI Master Hub</div>
@@ -2701,6 +2701,227 @@
       }
     })();
     /* CLOUDFLARE_ART_OVERRIDE_END */
+
+</script>
+<script>
+
+    /* CLOUDFLARE_TRANSLATOR_V61_START */
+    (function upgradeUniversalTranslatorV61() {
+      const WORKER_URL = "https://biobit-ai-studio.reas63.workers.dev";
+
+      const WORLD_LANGUAGES = [
+        ["Inglês (English)", "English"],
+        ["Português (Brasil / Portugal)", "Portuguese"],
+        ["Espanhol (Español)", "Spanish"],
+        ["Francês (Français)", "French"],
+        ["Alemão (Deutsch)", "German"],
+        ["Italiano (Italiano)", "Italian"],
+        ["Japonês (日本語)", "Japanese"],
+        ["Chinês Simplificado (简体中文)", "Simplified Chinese"],
+        ["Chinês Tradicional (繁體中文)", "Traditional Chinese"],
+        ["Coreano (한국어)", "Korean"],
+        ["Árabe (العربية)", "Arabic"],
+        ["Russo (Русский)", "Russian"],
+        ["Hindi (हिन्दी)", "Hindi"],
+        ["Bengali (বাংলা)", "Bengali"],
+        ["Urdu (اردو)", "Urdu"],
+        ["Punjabi (ਪੰਜਾਬੀ)", "Punjabi"],
+        ["Indonésio (Bahasa Indonesia)", "Indonesian"],
+        ["Malaio (Bahasa Melayu)", "Malay"],
+        ["Turco (Türkçe)", "Turkish"],
+        ["Vietnamita (Tiếng Việt)", "Vietnamese"],
+        ["Tailandês (ไทย)", "Thai"],
+        ["Filipino / Tagalo (Tagalog)", "Tagalog"],
+        ["Holandês (Nederlands)", "Dutch"],
+        ["Polonês (Polski)", "Polish"],
+        ["Ucraniano (Українська)", "Ukrainian"],
+        ["Grego (Ελληνικά)", "Greek"],
+        ["Hebraico (עברית)", "Hebrew"],
+        ["Persa / Farsi (فارسی)", "Persian"],
+        ["Sueco (Svenska)", "Swedish"],
+        ["Norueguês (Norsk)", "Norwegian"],
+        ["Dinamarquês (Dansk)", "Danish"],
+        ["Finlandês (Suomi)", "Finnish"],
+        ["Tcheco (Čeština)", "Czech"],
+        ["Eslovaco (Slovenčina)", "Slovak"],
+        ["Húngaro (Magyar)", "Hungarian"],
+        ["Romeno (Română)", "Romanian"],
+        ["Búlgaro (Български)", "Bulgarian"],
+        ["Croata (Hrvatski)", "Croatian"],
+        ["Sérvio (Српски)", "Serbian"],
+        ["Catalão (Català)", "Catalan"],
+        ["Galego (Galego)", "Galician"],
+        ["Basco (Euskara)", "Basque"],
+        ["Irlandês (Gaeilge)", "Irish"],
+        ["Islandês (Íslenska)", "Icelandic"],
+        ["Suaíli (Kiswahili)", "Swahili"],
+        ["Iorubá (Yorùbá)", "Yoruba"],
+        ["Zulu (isiZulu)", "Zulu"],
+        ["Africâner (Afrikaans)", "Afrikaans"],
+        ["Amárico (አማርኛ)", "Amharic"],
+        ["Hauçá (Hausa)", "Hausa"],
+        ["Tâmil (தமிழ்)", "Tamil"],
+        ["Telugu (తెలుగు)", "Telugu"],
+        ["Marata (मराठी)", "Marathi"],
+        ["Guzerate (ગુજરાતી)", "Gujarati"],
+        ["Canarês (ಕನ್ನಡ)", "Kannada"],
+        ["Malaiala (മലയാളം)", "Malayalam"],
+        ["Birmanês (မြန်မာ)", "Burmese"],
+        ["Khmer (ខ្មែរ)", "Khmer"],
+        ["Laosiano (ລາວ)", "Lao"],
+        ["Nepalês (नेपाली)", "Nepali"],
+        ["Cingalês (සිංහල)", "Sinhala"],
+        ["Mongol (Монгол)", "Mongolian"],
+        ["Cazaque (Қазақша)", "Kazakh"],
+        ["Uzbeque (Oʻzbekcha)", "Uzbek"],
+        ["Georgiano (ქართული)", "Georgian"],
+        ["Armênio (Հայերեն)", "Armenian"],
+        ["Latim (Latina)", "Latin"],
+        ["Esperanto (Esperanto)", "Esperanto"],
+        ["Guarani (Avañeẽ)", "Guarani"],
+        ["Quéchua (Runasimi)", "Quechua"]
+      ];
+
+      function setupLanguageSelector() {
+        const oldInput = document.getElementById("translateLang");
+        if (!oldInput || !oldInput.parentNode) return;
+
+        // Cria seletor rápido com todos os idiomas + campo livre para qualquer idioma/dialeto
+        const wrapper = document.createElement("div");
+        wrapper.style.cssText = "display:flex;flex-direction:column;gap:6px;margin-bottom:8px;";
+
+        const select = document.createElement("select");
+        select.id = "translateLangSelect";
+        select.style.cssText = oldInput.style.cssText || "width:100%;padding:10px;border-radius:8px;border:1px solid #cbd5e1;font-size:14px;background:#ffffff;color:#0f172a;";
+
+        WORLD_LANGUAGES.forEach(([label, engName]) => {
+          const opt = document.createElement("option");
+          opt.value = engName;
+          opt.textContent = "🌍 " + label;
+          if (engName === "English") opt.selected = true;
+          select.appendChild(opt);
+        });
+
+        const customOpt = document.createElement("option");
+        customOpt.value = "__custom__";
+        customOpt.textContent = "✍️ Outro idioma do mundo (digitar abaixo)...";
+        select.appendChild(customOpt);
+
+        const textInput = document.createElement("input");
+        textInput.type = "text";
+        textInput.id = "translateLang";
+        textInput.value = "English";
+        textInput.placeholder = "Ou digite qualquer idioma do mundo (ex: Havaiano, Crioulo, Maori...)";
+        textInput.style.cssText = oldInput.style.cssText || "width:100%;padding:10px;border-radius:8px;border:1px solid #cbd5e1;font-size:14px;";
+
+        select.addEventListener("change", () => {
+          if (select.value !== "__custom__") {
+            textInput.value = select.value;
+          } else {
+            textInput.value = "";
+            textInput.focus();
+          }
+        });
+
+        wrapper.appendChild(select);
+        wrapper.appendChild(textInput);
+        oldInput.parentNode.replaceChild(wrapper, oldInput);
+      }
+
+      window.runTranslator = async function(ev) {
+        if (ev && typeof ev.preventDefault === "function") {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+        }
+        const inputEl = document.getElementById("translateInput");
+        const langInputEl = document.getElementById("translateLang");
+        const langSelectEl = document.getElementById("translateLangSelect");
+        const outEl = document.getElementById("translateOutput");
+
+        const text = inputEl ? inputEl.value.trim() : "";
+        let targetLang = (langInputEl && langInputEl.value.trim())
+          ? langInputEl.value.trim()
+          : (langSelectEl && langSelectEl.value !== "__custom__" ? langSelectEl.value : "English");
+
+        if (!text) {
+          if (typeof setStatus === "function") setStatus("Digite ou cole um texto antes de traduzir.");
+          return;
+        }
+
+        const btn = document.getElementById("translateBtn")
+          || [...document.querySelectorAll("button")].find(b => /Traduzir Texto/i.test(b.textContent || ""));
+        const origLabel = btn ? btn.innerHTML : "Traduzir Texto";
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "⏳ Traduzindo para " + targetLang + "...";
+        }
+        if (outEl) {
+          outEl.style.whiteSpace = "pre-wrap";
+          outEl.textContent = "⏳ Traduzindo com Cloudflare Workers AI para " + targetLang + "...";
+        }
+        if (typeof setStatus === "function") setStatus("Traduzindo para " + targetLang + "...");
+
+        try {
+          const prompt = [
+            "You are an expert universal translator fluent in all world languages and dialects.",
+            "Detect the source language automatically and translate the text below accurately into " + targetLang + ".",
+            "Preserve line breaks, formatting, and natural tone.",
+            "Output ONLY the final translated text, with NO quotes, NO explanations, and NO introductory text.",
+            "",
+            "TEXT TO TRANSLATE:",
+            text
+          ].join("
+");
+
+          const resp = await fetch(WORKER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "text", prompt })
+          });
+          const raw = await resp.text();
+          let json;
+          try {
+            json = JSON.parse(raw);
+          } catch (_) {
+            throw new Error("Resposta inválida do Worker: " + raw.slice(0, 120));
+          }
+          if (!resp.ok || json.error) {
+            throw new Error(json.error || ("HTTP " + resp.status));
+          }
+
+          const translated = String(json.text || "").trim();
+          if (!translated) throw new Error("A IA retornou uma tradução vazia.");
+
+          if (outEl) {
+            outEl.style.whiteSpace = "pre-wrap";
+            outEl.textContent = translated;
+          }
+          if (typeof setStatus === "function") {
+            setStatus("✅ Tradução para " + targetLang + " concluída!");
+          }
+        } catch (err) {
+          if (outEl) outEl.textContent = "❌ Erro na tradução: " + (err?.message || err);
+          if (typeof setStatus === "function") setStatus("Erro: " + (err?.message || err));
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = origLabel;
+          }
+        }
+      };
+
+      setupLanguageSelector();
+
+      const oldTransBtn = [...document.querySelectorAll("button")].find(b => /Traduzir Texto/i.test(b.textContent || ""));
+      if (oldTransBtn && oldTransBtn.parentNode) {
+        const cleanBtn = oldTransBtn.cloneNode(true);
+        cleanBtn.id = "translateBtn";
+        cleanBtn.removeAttribute("onclick");
+        cleanBtn.addEventListener("click", window.runTranslator, true);
+        oldTransBtn.parentNode.replaceChild(cleanBtn, oldTransBtn);
+      }
+    })();
+    /* CLOUDFLARE_TRANSLATOR_V61_END */
 
 </script>
 </body>
